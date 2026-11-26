@@ -1,0 +1,293 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Never @import a remote URL: web fonts are
+ * loaded with a <link> in src/routes/__root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * FAHM design system.
+ * Brand palette (exact):
+ *   primary      #155E59  oklch(0.438 0.069 188.1)
+ *   light green  #E9F3EF  oklch(0.956 0.012 170.3)
+ *   background   #F7F5EF  oklch(0.970 0.008 91.5)
+ *   calm gold    #D6AD60  oklch(0.769 0.107 81.8)
+ *   text         #243746  oklch(0.327 0.036 243.0)
+ *   white        #FFFFFF
+ */
+
+@theme inline {
+  --font-sans: "Cairo", "Tajawal", system-ui, sans-serif;
+  --font-display: "Cairo", "Tajawal", system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --spacing-13: 3.25rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand-named aliases */
+  --color-brand: var(--brand);
+  --color-mint: var(--mint);
+  --color-paper: var(--paper);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+
+  --shadow-brand: var(--shadow-brand);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+}
+
+:root {
+  --radius: 0.875rem;
+
+  --brand: oklch(0.438 0.069 188.1);
+  --mint: oklch(0.956 0.012 170.3);
+  --paper: oklch(0.970 0.008 91.5);
+  --gold: oklch(0.769 0.107 81.8);
+  --ink: oklch(0.327 0.036 243.0);
+  --surface: oklch(1 0 0);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--surface);
+  --secondary: var(--mint);
+  --secondary-foreground: var(--brand);
+  --muted: var(--mint);
+  --muted-foreground: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --accent: var(--gold);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: var(--surface);
+  --border: color-mix(in oklab, var(--brand) 14%, var(--paper));
+  --input: color-mix(in oklab, var(--brand) 18%, var(--paper));
+  --ring: var(--gold);
+
+  --chart-1: var(--brand);
+  --chart-2: var(--gold);
+  --chart-3: var(--ink);
+  --chart-4: oklch(0.6 0.069 188.1);
+  --chart-5: oklch(0.85 0.06 81.8);
+
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--surface);
+  --sidebar-accent: var(--mint);
+  --sidebar-accent-foreground: var(--brand);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--gold);
+
+  --gradient-hero: radial-gradient(
+      ellipse 80% 60% at 85% 10%,
+      color-mix(in oklab, var(--mint) 100%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 10% 90%,
+      color-mix(in oklab, var(--gold) 16%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--paper);
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--brand) 0%,
+    color-mix(in oklab, var(--brand) 78%, var(--ink)) 100%
+  );
+
+  --shadow-brand: 0 12px 28px -12px color-mix(in oklab, var(--brand) 55%, transparent);
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent),
+    0 8px 24px -16px color-mix(in oklab, var(--ink) 25%, transparent);
+  --shadow-card-hover: 0 2px 4px color-mix(in oklab, var(--ink) 6%, transparent),
+    0 20px 40px -20px color-mix(in oklab, var(--brand) 45%, transparent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Layout */
+@utility container-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility bg-hero {
+  background: var(--gradient-hero);
+}
+
+@utility bg-brand-gradient {
+  background: var(--gradient-brand);
+}
+
+/* Faint scientific grid (hex-ish dots) used behind sections */
+@utility bg-lab-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--brand) 16%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+}
+
+/* Small gold rule under section titles */
+@utility title-rule {
+  position: relative;
+  padding-bottom: 0.75rem;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: 3rem;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+}
+
+@utility title-rule-center {
+  position: relative;
+  padding-bottom: 0.75rem;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: 0;
+    width: 3rem;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+}
+
+/* Placeholder slot for future content */
+@utility placeholder-slot {
+  border: 1.5px dashed color-mix(in oklab, var(--brand) 28%, transparent);
+  background: color-mix(in oklab, var(--mint) 60%, var(--surface));
+  border-radius: var(--radius-xl);
+}
+
+/* Animations */
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@utility animate-orbit {
+  animation: orbit-spin 28s linear infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@utility animate-orbit-reverse {
+  animation: orbit-spin 36s linear infinite reverse;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@utility animate-float {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit,
+  .animate-orbit-reverse,
+  .animate-float {
+    animation: none;
+  }
+}

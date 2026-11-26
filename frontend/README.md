@@ -1,21 +1,24 @@
-الواجهة الأمامية (Frontend)
+# Sinbad And The Seven Seas
 
-تتولى الواجهة الأمامية تصميم وتطوير الجزء الذي يتفاعل معه الطالب مباشرة داخل منصة فَهْم، وتهدف إلى تقديم تجربة استخدام سهلة ومنظمة وجذابة، تتيح للطلاب الوصول إلى المكتبة العلمية والاختبارات وخطط التدريب وبقية أقسام المنصة.
+س
 
-التقنيات المستخدمة
+This project was built with [Lovable](https://lovable.dev).
 
-- Lovable
-- HTML
-- CSS
-- JavaScript
+## Build with Lovable
 
-المسؤوليات
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/21496b3b-52d6-4e6b-bf9f-cfbebf80d40b).
 
-- تصميم وتطوير الواجهات الرئيسية للمنصة.
-- إنشاء الصفحات والأقسام المختلفة.
-- تصميم واجهات المكتبة العلمية وعرض المحتوى التعليمي.
-- تطوير واجهات الاختبارات وإظهار النتائج.
-- تصميم واجهات خطط التدريب والتحديات الكيميائية.
-- تنفيذ التفاعلات التي يحتاجها الطالب أثناء استخدام المنصة.
-- ربط الواجهة الأمامية بالخادم الخلفي لاستقبال البيانات وإرسال الطلبات.
-- التأكد من توافق المنصة مع الهواتف والأجهزة المختلفة.
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
+```

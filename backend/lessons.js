@@ -65,8 +65,39 @@ async function getLessonContents(lessonId) {
 
     return data;
 }
+// جلب تفاصيل درس كاملة
+async function getLessonById(lessonId) {
+    if (!Number.isInteger(Number(lessonId)) || Number(lessonId) <= 0) {
+        throw new Error('Invalid lesson ID');
+    }
+
+    const { data, error } = await supabase
+        .from('lessons')
+        .select(`
+            id,
+            title,
+            section,
+            description,
+            objectives,
+            content,
+            video_url,
+            summary_url,
+            sort_order,
+            unit_id
+        `)
+        .eq('id', Number(lessonId))
+        .single();
+
+    if (error) {
+        console.error('Error fetching lesson:', error.message);
+        return null;
+    }
+
+    return data;
+}
 module.exports = {
     getLessonsByUnit,
     getUnitsBySection,
-    getLessonContents
+    getLessonContents,
+    getLessonById
 };
