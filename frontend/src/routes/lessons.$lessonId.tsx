@@ -1,32 +1,55 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { LessonTemplate } from "@/components/lesson/LessonTemplate";
-import { PLACEHOLDER_LESSON_COUNT } from "@/data/sections";
+import { apiFetch, ApiError } from "@/lib/api";
+
+export type Lesson = {
+  id: number;
+  title: string;
+  section: string;
+  description: string | null;
+  objectives: string[] | null;
+  content: string | null;
+  video_url: string | null;
+  summary_url: string | null;
+  sort_order: number;
+  unit_id: number;
+};
 
 export const Route = createFileRoute("/lessons/$lessonId")({
-  loader: ({ params }) => {
-    const lessonNumber = Number(params.lessonId);
-    if (!Number.isInteger(lessonNumber) || lessonNumber < 1 || lessonNumber > PLACEHOLDER_LESSON_COUNT) {
+  loader: async ({ params }) => {
+    const lessonId = Number(params.lessonId);
+
+    if (!Number.isInteger(lessonId) || lessonId <= 0) {
       throw notFound();
     }
-    return { lessonNumber };
+
+    try {
+      return await apiFetch<Lesson>(`/api/lessons/${lessonId}`);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        throw notFound();
+      }
+
+      throw error;
+    }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `الدرس ${loaderData.lessonNumber} | فَهْم FAHM` },
-          { name: "description", content: "قالب عرض الدروس في منصة فهم لتعليم الكيمياء." },
-          { property: "og:title", content: `الدرس ${loaderData.lessonNumber} | فَهْم FAHM` },
-          { property: "og:description", content: "قالب عرض الدروس في منصة فهم لتعليم الكيمياء." },
-          { property: "og:type", content: "article" },
-          { name: "twitter:card", content: "summary_large_image" },
+          { title: `${loaderData.title} | فَهْم FAHM` },
+          {
+            name: "description",
+            content: loaderData.description || "درس تعليمي في منصة فَهْم.",
+          },
         ]
-      : [{ title: "غير متاح | فَهْم FAHM" }, { name: "robots", content: "noindex" }],
+      : [{ title: "غير متاح | فَهْم FAHM" }],
   }),
   component: LessonRoute,
 });
 
 function LessonRoute() {
-  const { lessonNumber } = Route.useLoaderData();
-  return <LessonTemplate key={lessonNumber} lessonNumber={lessonNumber} />;
+  const lesson = Route.useLoaderData();
+
+  return <LessonTemplate lesson={lesson} />;
 }

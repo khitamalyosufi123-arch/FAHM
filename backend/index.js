@@ -2,20 +2,55 @@
 require('dotenv').config();
 
 const express = require('express');
+const cors = require('cors');
+
 const {
     getLearnerProgress,
     completeLesson
 } = require('./progress');
 
-const app = express();
-
-app.use(express.json());
 const {
     getUnitsBySection,
     getLessonsByUnit,
     getLessonContents,
     getLessonById
 } = require('./lessons');
+
+const {
+    getQuizzes,
+    getQuizQuestions
+} = require('./quizzes');
+
+const {
+    checkQuizAnswer
+} = require('./quiz-answer');
+
+const {
+    saveQuizResult
+} = require('./quiz-results');
+
+const {
+    getQuizHistory
+} = require('./quiz-history');
+
+const app = express();
+
+app.use(cors({
+    origin: 'http://localhost:8080'
+}));
+
+app.use(express.json());
+
+// استخراج Access Token من الطلب
+function getAccessToken(req) {
+    const authorization = req.headers.authorization;
+
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+        return null;
+    }
+
+    return authorization.split(' ')[1];
+}
 
 // جلب وحدات قسم محدد
 app.get('/api/units', async (req, res) => {
@@ -46,7 +81,6 @@ app.get('/api/units', async (req, res) => {
 app.get('/api/units/:unitId/lessons', async (req, res) => {
     try {
         const lessons = await getLessonsByUnit(req.params.unitId);
-
         res.json(lessons);
     } catch (error) {
         res.status(400).json({ error: error.message });
@@ -57,16 +91,11 @@ app.get('/api/units/:unitId/lessons', async (req, res) => {
 app.get('/api/lessons/:lessonId/contents', async (req, res) => {
     try {
         const contents = await getLessonContents(req.params.lessonId);
-
         res.json(contents);
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
 });
-const {
-    getQuizzes,
-    getQuizQuestions
-} = require('./quizzes');
 
 // جلب تفاصيل درس كاملة
 app.get('/api/lessons/:lessonId', async (req, res) => {
@@ -80,7 +109,6 @@ app.get('/api/lessons/:lessonId', async (req, res) => {
         }
 
         res.json(lesson);
-
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
@@ -120,16 +148,90 @@ app.get('/api/quizzes/:quizId/questions', async (req, res) => {
     }
 });
 
-// استخراج Access Token من الطلب
-function getAccessToken(req) {
-    const authorization = req.headers.authorization;
+// تصحيح إجابة الطالب
+app.post('/api/quizzes/check-answer', async (req, res) => {
+    try {
+        const accessToken = getAccessToken(req);
 
-    if (!authorization || !authorization.startsWith('Bearer ')) {
-        return null;
+        if (!accessToken) {
+            return res.status(401).json({
+                error: 'Authentication required'
+            });
+        }
+
+        const { questionId, selectedAnswer } = req.body;
+
+        const result = await checkQuizAnswer(
+            accessToken,
+            questionId,
+            selectedAnswer
+        );
+
+        res.json(result);
+    } catch (error) {
+        console.error('Check answer error:', error.message);
+
+        res.status(400).json({
+            error: error.message
+        });
     }
+});
 
-    return authorization.split(' ')[1];
-}
+// جلب سجل اختبارات المتعلم
+app.get('/api/quizzes/history', async (req, res) => {
+    try {
+        const accessToken = getAccessToken(req);
+
+        if (!accessToken) {
+            return res.status(401).json({
+                error: 'Authentication required'
+            });
+        }
+
+        const history = await getQuizHistory(accessToken);
+
+        res.json(history);
+    } catch (error) {
+        console.error('Quiz history error:', error.message);
+
+        res.status(400).json({
+            error: error.message
+        });
+    }
+});
+
+// حفظ نتيجة الاختبار
+app.post('/api/quizzes/save-result', async (req, res) => {
+    try {
+        const accessToken = getAccessToken(req);
+
+        if (!accessToken) {
+            return res.status(401).json({
+                error: 'Authentication required'
+            });
+        }
+
+        const { quizId, score, correctCount } = req.body;
+
+        const result = await saveQuizResult(
+            accessToken,
+            quizId,
+            score,
+            correctCount
+        );
+
+        res.status(201).json({
+            message: 'Quiz result saved successfully',
+            result
+        });
+    } catch (error) {
+        console.error('Save quiz result error:', error.message);
+
+        res.status(400).json({
+            error: error.message
+        });
+    }
+});
 
 // جلب تقدم المتعلم
 app.get('/api/progress', async (req, res) => {
@@ -151,7 +253,6 @@ app.get('/api/progress', async (req, res) => {
         }
 
         res.json(progress);
-
     } catch (error) {
         res.status(401).json({ error: error.message });
     }
@@ -180,7 +281,6 @@ app.post('/api/progress/:lessonId', async (req, res) => {
         }
 
         res.json(result);
-
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
