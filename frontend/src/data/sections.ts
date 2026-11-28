@@ -2,7 +2,6 @@ import {
   Atom,
   ClipboardCheck,
   FlaskConical,
-  TrendingUp,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -12,8 +11,7 @@ export type SectionPath =
   | "/basics"
   | "/olympiad-topics"
   | "/lab"
-  | "/tests"
-  | "/progress";
+  | "/tests";
 
 export interface Section {
   to: SectionPath;
@@ -52,13 +50,6 @@ export const sections: readonly Section[] = [
     titleEn: "Tests & Challenges",
     summary: "مساحة مخصصة للاختبارات القصيرة والتحديات التي ستُضاف لاحقًا.",
     icon: ClipboardCheck,
-  },
-  {
-    to: "/progress",
-    titleAr: "مستوى التقدم",
-    titleEn: "Learning Progress",
-    summary: "مساحة مخصصة لعرض تقدم المتعلم عند ربط المنصة بالبيانات لاحقًا.",
-    icon: TrendingUp,
   },
 ] as const;
 
