@@ -3,21 +3,22 @@ import {
   ClipboardCheck,
   FlaskConical,
   Trophy,
+  Bot,
   type LucideIcon,
 } from "lucide-react";
 
-/** Paths of the five learning sections. */
+/** Paths of the learning sections. */
 export type SectionPath =
   | "/basics"
   | "/olympiad-topics"
   | "/lab"
-  | "/tests";
+  | "/tests"
+  | "/assistant";
 
 export interface Section {
   to: SectionPath;
   titleAr: string;
   titleEn: string;
-  /** Short purpose line shown on cards and page headers (placeholder wording, not scientific content). */
   summary: string;
   icon: LucideIcon;
 }
@@ -50,6 +51,13 @@ export const sections: readonly Section[] = [
     titleEn: "Tests & Challenges",
     summary: "مساحة مخصصة للاختبارات القصيرة والتحديات التي ستُضاف لاحقًا.",
     icon: ClipboardCheck,
+  },
+  {
+    to: "/assistant",
+    titleAr: "المساعد الذكي",
+    titleEn: "AI Assistant",
+    summary: "مساحة تعليمية لطرح الأسئلة واستكشاف مفاهيم الكيمياء بطريقة مبسطة.",
+    icon: Bot,
   },
 ] as const;
 
