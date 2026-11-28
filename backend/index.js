@@ -36,9 +36,11 @@ const {
 const app = express();
 
 app.use(cors({
-    origin: 'http://localhost:8080'
+    origin: [
+        'http://localhost:8080',
+        'https://fahm.khitamalyosufi123.workers.dev'
+    ]
 }));
-
 app.use(express.json());
 
 // استخراج Access Token من الطلب
