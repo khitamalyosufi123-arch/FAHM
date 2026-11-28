@@ -19,6 +19,8 @@ import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { AtomOrnament } from "@/components/decor/MoleculeArt";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { MarkdownContent } from "@/components/lesson/MarkdownContent";
+import { MarkdownContent } from "@/components/lesson/MarkdownContent";
 import { ensureAnonymousSession } from "@/lib/supabase";
 import type { Lesson } from "@/routes/lessons.$lessonId";
 
@@ -50,15 +52,7 @@ function LessonBlock({
   );
 }
 
-function MarkdownContent({ content }: { content: string }) {
-  return (
-    <div className="prose prose-sm max-w-none text-foreground dark:prose-invert prose-headings:font-bold prose-a:text-primary">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-        {content}
-      </ReactMarkdown>
-    </div>
-  );
-}
+
 
 export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const objectives = Array.isArray(lesson.objectives)
