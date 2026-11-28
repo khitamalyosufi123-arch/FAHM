@@ -1,6 +1,5 @@
 import {
   Atom,
-  BookOpen,
   ClipboardCheck,
   FlaskConical,
   TrendingUp,
@@ -47,13 +46,6 @@ export const sections: readonly Section[] = [
     titleEn: "Interactive Lab",
     summary: "مساحة مخصصة للتجارب والأنشطة التفاعلية التي ستُطوَّر في مرحلة قادمة.",
     icon: FlaskConical,
-  },
-  {
-    to: "/library",
-    titleAr: "مكتبة الأولمبياد",
-    titleEn: "Olympiad Library",
-    summary: "مساحة مخصصة للمراجع والمسائل السابقة والملفات التعليمية.",
-    icon: BookOpen,
   },
   {
     to: "/tests",
