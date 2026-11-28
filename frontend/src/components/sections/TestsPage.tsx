@@ -3,7 +3,6 @@ import {
   CircleCheckBig,
   ClipboardList,
   Compass,
-  FlaskRound,
   ListChecks,
   MessageSquareText,
 } from "lucide-react";
@@ -46,7 +45,6 @@ type AnswerFeedback = {
   is_correct: boolean;
   explanation: string;
 };
-
 const testKinds = [
   {
     icon: Compass,
@@ -59,12 +57,6 @@ const testKinds = [
     title: "اختبارات الدروس",
     en: "Lesson Quizzes",
     note: "اختبارات قصيرة مرتبطة بكل درس.",
-  },
-  {
-    icon: FlaskRound,
-    title: "التحديات الكيميائية",
-    en: "Chemistry Challenges",
-    note: "مسائل وتحديات للاستعداد للأولمبياد. ستُضاف لاحقًا.",
   },
 ] as const;
 
