@@ -7,12 +7,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/** Paths of the six learning sections. Each one has a matching file in src/routes. */
+/** Paths of the five learning sections. */
 export type SectionPath =
   | "/basics"
   | "/olympiad-topics"
   | "/lab"
-  | "/library"
   | "/tests"
   | "/progress";
 
