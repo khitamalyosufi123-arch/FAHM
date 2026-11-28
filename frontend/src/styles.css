@@ -251,6 +251,62 @@
   border-radius: var(--radius-xl);
 }
 
+/* Lesson booklet callouts */
+:root {
+  --callout-definition: oklch(0.95 0.03 240);
+  --callout-definition-edge: oklch(0.55 0.12 245);
+  --callout-law: oklch(0.95 0.035 300);
+  --callout-law-edge: oklch(0.52 0.15 300);
+  --callout-example: oklch(0.955 0.03 155);
+  --callout-example-edge: oklch(0.55 0.1 155);
+  --callout-note: oklch(0.955 0.04 65);
+  --callout-note-edge: oklch(0.68 0.15 55);
+}
+
+@utility callout {
+  display: grid;
+  gap: 0.5rem;
+  border-inline-start: 4px solid var(--callout-edge, var(--color-gold));
+  background: var(--callout-bg, var(--color-secondary));
+  border-radius: var(--radius-xl);
+  padding: 1rem 1.25rem;
+
+  & strong:first-child {
+    color: var(--callout-edge, var(--color-primary));
+  }
+}
+
+@utility callout-default {
+  --callout-bg: var(--secondary);
+  --callout-edge: var(--gold);
+}
+
+@utility callout-definition {
+  --callout-bg: var(--callout-definition);
+  --callout-edge: var(--callout-definition-edge);
+}
+
+@utility callout-law {
+  --callout-bg: var(--callout-law);
+  --callout-edge: var(--callout-law-edge);
+}
+
+@utility callout-example {
+  --callout-bg: var(--callout-example);
+  --callout-edge: var(--callout-example-edge);
+}
+
+@utility callout-note {
+  --callout-bg: var(--callout-note);
+  --callout-edge: var(--callout-note-edge);
+}
+
+@utility term {
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+
 /* Animations */
 @keyframes orbit-spin {
   to {
