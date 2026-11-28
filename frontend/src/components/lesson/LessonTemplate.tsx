@@ -20,7 +20,7 @@ import { AtomOrnament } from "@/components/decor/MoleculeArt";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { MarkdownContent } from "@/components/lesson/MarkdownContent";
-import { MarkdownContent } from "@/components/lesson/MarkdownContent";
+
 import { ensureAnonymousSession } from "@/lib/supabase";
 import type { Lesson } from "@/routes/lessons.$lessonId";
 
