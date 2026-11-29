@@ -5,8 +5,10 @@
   "description": "The Backend is responsible for handling communication between the frontend, database, and AI model API.",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "start": "node index.js",
+  "check": "node check.js",
+  "test": "echo \"Error: no test specified\" && exit 1"
+  }
   },
   "keywords": [],
   "author": "",
