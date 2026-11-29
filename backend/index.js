@@ -46,6 +46,9 @@ app.use(cors({
 
 app.use(express.json({ limit: '10kb' }));
 
+// الحد الأقصى لطول سؤال المساعد
+const MAX_MESSAGE_LENGTH = 2000;
+
 // استخراج Access Token من الطلب
 function getAccessToken(req) {
     const authorization = req.headers.authorization;
@@ -307,21 +310,28 @@ app.post('/api/progress/:lessonId', async (req, res) => {
 // إرسال سؤال إلى مساعد فَهْم الذكي
 app.post('/api/ai/chat', async (req, res) => {
     try {
+        // التحقق من وجود السؤال وصحته
+        const { message } = req.body || {};
+
+        if (typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({
+                error: 'Message is required'
+            });
+        }
+
+        // التحقق من طول السؤال قبل متابعة المعالجة
+        if (message.trim().length > MAX_MESSAGE_LENGTH) {
+            return res.status(400).json({
+                error: 'Message is too long'
+            });
+        }
+
         // التحقق من وجود رمز الدخول
         const accessToken = getAccessToken(req);
 
         if (!accessToken) {
             return res.status(401).json({
                 error: 'Authentication required'
-            });
-        }
-
-        // التحقق من محتوى السؤال
-        const { message } = req.body || {};
-
-        if (typeof message !== 'string' || !message.trim()) {
-            return res.status(400).json({
-                error: 'Message is required'
             });
         }
 
