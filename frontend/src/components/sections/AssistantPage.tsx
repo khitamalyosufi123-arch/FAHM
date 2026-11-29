@@ -1,6 +1,13 @@
 
 import { useState } from "react";
-import { ArrowUp, Bot, Sparkles, User, MessageCircle } from "lucide-react";
+import {
+  ArrowUp,
+  Bot,
+  Sparkles,
+  User,
+  MessageCircle,
+  FlaskConical,
+} from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -12,6 +19,14 @@ type Message = {
   content: string;
 };
 
+const suggestedQuestions = [
+  "ما الفرق بين التفاعل الماص والطارد للحرارة؟",
+  "كيف نحسب التغير في المحتوى الحراري؟",
+  "ما المقصود بطاقة التنشيط؟",
+];
+
+const MAX_LENGTH = 2000;
+
 export function AssistantPage() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -19,7 +34,9 @@ export function AssistantPage() {
   function handleSend() {
     const trimmedQuestion = question.trim();
 
-    if (!trimmedQuestion) return;
+    if (!trimmedQuestion || trimmedQuestion.length > MAX_LENGTH) {
+      return;
+    }
 
     setMessages((previous) => [
       ...previous,
@@ -33,6 +50,10 @@ export function AssistantPage() {
     setQuestion("");
   }
 
+  function handleSuggestedQuestion(value: string) {
+    setQuestion(value);
+  }
+
   return (
     <main className="min-h-screen bg-background px-4 py-6">
       <div className="mx-auto max-w-4xl space-y-6">
@@ -44,6 +65,7 @@ export function AssistantPage() {
         />
 
         <section className="flex min-h-[65vh] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          {/* رأس المحادثة */}
           <div className="flex items-center gap-3 border-b border-border p-4">
             <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Bot size={25} />
@@ -59,9 +81,10 @@ export function AssistantPage() {
             <Sparkles className="mr-auto text-primary" size={21} />
           </div>
 
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+          {/* منطقة المحادثة */}
+          <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
             {messages.length === 0 ? (
-              <div className="m-auto flex max-w-md flex-col items-center gap-4 py-10 text-center">
+              <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 py-10 text-center">
                 <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   <MessageCircle size={32} />
                 </div>
@@ -71,17 +94,26 @@ export function AssistantPage() {
                 </h3>
 
                 <p className="text-sm leading-7 text-muted-foreground">
-                  يمكنك كتابة أي سؤال يخطر في بالك حول الكيمياء.
-                  ابدأ رحلتك في الفهم والاستكشاف.
+                  هل لديك سؤال في الكيمياء؟
+                  اكتب سؤالك أو اختر أحد الأسئلة المقترحة للبدء.
                 </p>
 
-                <div className="rounded-xl bg-muted/60 p-4 text-sm leading-7">
-                  <p className="font-semibold text-foreground">
-                    مثال لسؤال يمكنك طرحه:
+                <div className="w-full space-y-3 text-right">
+                  <p className="flex items-center gap-2 text-sm font-bold">
+                    <FlaskConical size={17} className="text-primary" />
+                    أسئلة يمكنك البدء بها
                   </p>
-                  <p className="mt-1 text-muted-foreground">
-                    ما الفرق بين التفاعل الطارد للحرارة والتفاعل الماص للحرارة؟
-                  </p>
+
+                  {suggestedQuestions.map((item, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => handleSuggestedQuestion(item)}
+                      className="w-full rounded-xl border border-border bg-background p-3 text-right text-sm leading-6 transition-colors hover:border-primary hover:bg-primary/5"
+                    >
+                      {item}
+                    </button>
+                  ))}
                 </div>
               </div>
             ) : (
@@ -92,7 +124,13 @@ export function AssistantPage() {
                     message.role === "user" ? "flex-row-reverse" : ""
                   }`}
                 >
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <div
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+                      message.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-primary/10 text-primary"
+                    }`}
+                  >
                     {message.role === "user" ? (
                       <User size={19} />
                     ) : (
@@ -103,8 +141,8 @@ export function AssistantPage() {
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${
                       message.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
+                        ? "rounded-tr-sm bg-primary text-primary-foreground"
+                        : "rounded-tl-sm bg-muted text-foreground"
                     }`}
                   >
                     {message.content}
@@ -114,6 +152,7 @@ export function AssistantPage() {
             )}
           </div>
 
+          {/* منطقة كتابة السؤال */}
           <div className="border-t border-border bg-background p-4">
             <form
               onSubmit={(event) => {
@@ -124,7 +163,9 @@ export function AssistantPage() {
             >
               <textarea
                 value={question}
-                onChange={(event) => setQuestion(event.target.value)}
+                onChange={(event) =>
+                  setQuestion(event.target.value.slice(0, MAX_LENGTH))
+                }
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
@@ -133,7 +174,8 @@ export function AssistantPage() {
                 }}
                 placeholder="اكتب سؤالك هنا..."
                 rows={2}
-                className="min-h-12 flex-1 resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
+                maxLength={MAX_LENGTH}
+                className="min-h-12 flex-1 resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm leading-6 outline-none transition-colors focus:border-primary"
               />
 
               <Button
@@ -147,13 +189,25 @@ export function AssistantPage() {
               </Button>
             </form>
 
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              هذه نسخة تجريبية من الواجهة، وسيتم تفعيل الإجابات الذكية لاحقًا.
-            </p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">
+                اضغط Enter للإرسال
+              </p>
+
+              <p className="text-xs tabular-nums text-muted-foreground">
+                {question.length} / {MAX_LENGTH}
+              </p>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3">
+              <p className="text-center text-xs leading-6 text-muted-foreground">
+                هذه نسخة تجريبية من واجهة المساعد.
+                سيتم تفعيل استقبال الإجابات الذكية بعد اكتمال الربط بالخادم.
+              </p>
+            </div>
           </div>
         </section>
       </div>
     </main>
   );
 }
-
