@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Atom,
   Lightbulb,
@@ -264,13 +266,36 @@ export function WhatIfPage() {
                     </span>
 
                     <div
-                      className={`max-w-[85%] rounded-2xl p-4 leading-7 ${
+                      dir="rtl"
+                      className={`min-w-0 max-w-[88%] overflow-hidden rounded-2xl p-4 leading-8 break-words [overflow-wrap:anywhere] ${
                         item.role === "user"
                           ? "bg-primary text-primary-foreground"
                           : "border border-border bg-card"
                       }`}
                     >
-                      {item.content}
+                      {item.role === "assistant" ? (
+                        <div className="space-y-3 text-right [&_h1]:mb-2 [&_h1]:mt-4 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:font-semibold [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pr-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pr-6 [&_li]:ps-1 [&_strong]:font-bold [&_blockquote]:my-3 [&_blockquote]:border-r-2 [&_blockquote]:border-primary [&_blockquote]:pr-3 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-border [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1 [&_code]:py-0.5 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-secondary [&_pre]:p-3">
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              table: ({ children }) => (
+                                <div className="my-3 w-full max-w-full overflow-x-auto rounded-lg border border-border">
+                                  <table className="w-full min-w-[460px] border-collapse text-right text-sm">
+                                    {children}
+                                  </table>
+                                </div>
+                              ),
+                              thead: ({ children }) => <thead className="bg-primary/10">{children}</thead>,
+                              th: ({ children }) => <th className="border-b border-border px-3 py-2 font-bold">{children}</th>,
+                              td: ({ children }) => <td className="border-b border-border px-3 py-2 align-top">{children}</td>,
+                            }}
+                          >
+                            {item.content}
+                          </ReactMarkdown>
+                        </div>
+                      ) : (
+                        <div className="whitespace-pre-wrap">{item.content}</div>
+                      )}
                     </div>
                   </div>
                 ))}
