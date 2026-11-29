@@ -3,7 +3,8 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
-const { chatWithAI } = require('./ai'); 
+const { chatWithAI } = require('./ai');
+
 const {
     getLearnerProgress,
     completeLesson
@@ -41,6 +42,7 @@ app.use(cors({
         'https://fahm.khitamalyosufi123.workers.dev'
     ]
 }));
+
 app.use(express.json());
 
 // استخراج Access Token من الطلب
@@ -285,6 +287,56 @@ app.post('/api/progress/:lessonId', async (req, res) => {
         res.json(result);
     } catch (error) {
         res.status(400).json({ error: error.message });
+    }
+});
+
+// إرسال سؤال إلى مساعد فَهْم الذكي
+app.post('/api/ai/chat', async (req, res) => {
+    try {
+        const { message } = req.body || {};
+
+        if (typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({
+                error: 'Message is required'
+            });
+        }
+
+        const answer = await chatWithAI(message);
+
+        res.json({
+            answer
+        });
+
+    } catch (error) {
+        console.error('AI chat error:', error.message);
+
+        if (error.message === 'Message is too long') {
+            return res.status(400).json({
+                error: 'Message is too long'
+            });
+        }
+
+        if (
+            error.message ===
+            'Please remove personal contact information from your message'
+        ) {
+            return res.status(400).json({
+                error: 'Please do not include personal contact information'
+            });
+        }
+
+        if (
+            error.message === 'GROQ_API_KEY is not configured' ||
+            error.message === 'GROQ_MODEL is not configured'
+        ) {
+            return res.status(503).json({
+                error: 'AI service is not configured yet'
+            });
+        }
+
+        res.status(502).json({
+            error: 'Could not get an AI response. Please try again.'
+        });
     }
 });
 
