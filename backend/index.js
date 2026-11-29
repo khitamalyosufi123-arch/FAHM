@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -48,6 +47,49 @@ app.use(express.json({ limit: '10kb' }));
 
 // الحد الأقصى لطول سؤال المساعد
 const MAX_MESSAGE_LENGTH = 2000;
+
+// إعدادات حماية مساعد فَهْم
+const AI_RATE_LIMIT = 10;
+const AI_RATE_WINDOW = 60 * 1000;
+
+// تخزين مؤقت لعدد طلبات كل طالب
+const aiRequestLog = new Map();
+
+// التحقق من عدد طلبات الطالب خلال آخر دقيقة
+function checkAIRateLimit(learnerId) {
+    const now = Date.now();
+
+    // استرجاع الطلبات السابقة للطالب
+    const previousRequests = aiRequestLog.get(learnerId) || [];
+
+    // الاحتفاظ بالطلبات التي لم يمض عليها 60 ثانية
+    const recentRequests = previousRequests.filter(
+        timestamp => now - timestamp < AI_RATE_WINDOW
+    );
+
+    // إذا وصل الطالب إلى الحد المسموح
+    if (recentRequests.length >= AI_RATE_LIMIT) {
+        const remainingTime = Math.ceil(
+            (AI_RATE_WINDOW - (now - recentRequests[0])) / 1000
+        );
+
+        aiRequestLog.set(learnerId, recentRequests);
+
+        return {
+            allowed: false,
+            retryAfterSeconds: Math.max(1, remainingTime)
+        };
+    }
+
+    // تسجيل الطلب الجديد
+    recentRequests.push(now);
+    aiRequestLog.set(learnerId, recentRequests);
+
+    return {
+        allowed: true,
+        retryAfterSeconds: 0
+    };
+}
 
 // استخراج Access Token من الطلب
 function getAccessToken(req) {
@@ -319,7 +361,7 @@ app.post('/api/ai/chat', async (req, res) => {
             });
         }
 
-        // التحقق من طول السؤال قبل متابعة المعالجة
+        // التحقق من طول السؤال
         if (message.trim().length > MAX_MESSAGE_LENGTH) {
             return res.status(400).json({
                 error: 'Message is too long'
@@ -336,11 +378,28 @@ app.post('/api/ai/chat', async (req, res) => {
         }
 
         // التحقق من صلاحية جلسة الطالب
+        let user;
+
         try {
-            await verifyUserSession(accessToken);
+            user = await verifyUserSession(accessToken);
         } catch (authError) {
             return res.status(401).json({
                 error: 'Invalid or expired user session'
+            });
+        }
+
+        // تطبيق حد الاستخدام لكل طالب
+        const rateLimit = checkAIRateLimit(user.id);
+
+        if (!rateLimit.allowed) {
+            res.set(
+                'Retry-After',
+                String(rateLimit.retryAfterSeconds)
+            );
+
+            return res.status(429).json({
+                error: 'لقد وصلت إلى الحد المسموح من الأسئلة خلال دقيقة واحدة. انتظر قليلًا ثم حاول مجددًا.',
+                retryAfterSeconds: rateLimit.retryAfterSeconds
             });
         }
 
