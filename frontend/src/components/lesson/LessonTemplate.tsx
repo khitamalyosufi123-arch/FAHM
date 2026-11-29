@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -29,6 +29,53 @@ type LessonContent = {
   sort_order: number;
 };
 
+type LessonPage = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+function splitLessonIntoPages(content: string | null): LessonPage[] {
+  if (!content?.trim()) return [];
+
+  const blocks = content
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  const sections: { title: string; blocks: string[] }[] = [];
+  for (const block of blocks) {
+    const heading = block.match(/^#{1,3}\s+(.+)$/);
+    if (heading) {
+      sections.push({ title: heading[1].replace(/[*_]/g, ""), blocks: [block] });
+    } else if (sections.length) {
+      sections[sections.length - 1].blocks.push(block);
+    } else {
+      sections.push({ title: "مقدمة الدرس", blocks: [block] });
+    }
+  }
+
+  const pages: LessonPage[] = [];
+  for (const section of sections) {
+    const headingBlock = section.blocks[0].match(/^#{1,3}\s+(.+)$/);
+    const bodyBlocks = headingBlock ? section.blocks.slice(1) : section.blocks;
+    const pageChunks: string[][] = [];
+    for (let i = 0; i < bodyBlocks.length; i += 3) {
+      pageChunks.push(bodyBlocks.slice(i, i + 3));
+    }
+    if (pageChunks.length === 0) pageChunks.push([]);
+    pageChunks.forEach((chunk, index) => {
+      pages.push({
+        id: `${section.title}-${index}`,
+        title: index === 0 ? section.title : `${section.title} (تابع)`,
+        content: chunk.join("\n\n"),
+      });
+    });
+  }
+
+  return pages.filter((page) => page.content.trim());
+}
+
 type LessonProgress = {
   lesson_id: number;
   is_completed: boolean;
@@ -46,6 +93,8 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const [lessonContents, setLessonContents] = useState<LessonContent[]>([]);
   const [contentsLoading, setContentsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
+  const legacyPages = useMemo(() => splitLessonIntoPages(lesson.content), [lesson.content]);
+  const displayPages = lessonContents.length > 0 ? lessonContents : legacyPages;
   const [progressLoading, setProgressLoading] = useState(true);
   const [savingProgress, setSavingProgress] = useState(false);
   const [progressError, setProgressError] = useState("");
@@ -175,7 +224,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               </h2>
               {!contentsLoading && (
                 <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-primary">
-                  الصفحة {currentPage + 1} من {Math.max(lessonContents.length, 1)}
+                  الصفحة {currentPage + 1} من {Math.max(displayPages.length, 1)}
                 </span>
               )}
             </div>
@@ -183,19 +232,19 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
             <div className="mt-5 min-h-56">
               {contentsLoading ? (
                 <p className="py-12 text-center text-muted-foreground">جارٍ تحميل صفحات الدرس...</p>
-              ) : lessonContents.length > 0 ? (
+              ) : displayPages.length > 0 ? (
                 <>
-                  {lessonContents[currentPage]?.title && (
-                    <h3 className="mb-4 text-xl font-bold text-primary">{lessonContents[currentPage].title}</h3>
+                  {displayPages[currentPage]?.title && (
+                    <h3 className="mb-4 text-xl font-bold text-primary">{displayPages[currentPage].title}</h3>
                   )}
-                  {lessonContents[currentPage]?.content_type === "video" && lessonContents[currentPage]?.media_url ? (
+                  {"content_type" in displayPages[currentPage] && displayPages[currentPage].content_type === "video" && displayPages[currentPage].media_url ? (
                     <div className="overflow-hidden rounded-xl">
-                      <iframe src={lessonContents[currentPage].media_url!} title={lessonContents[currentPage].title || "فيديو الدرس"} className="aspect-video w-full" allowFullScreen />
+                      <iframe src={displayPages[currentPage].media_url!} title={displayPages[currentPage].title || "فيديو الدرس"} className="aspect-video w-full" allowFullScreen />
                     </div>
-                  ) : lessonContents[currentPage]?.content ? (
-                    <MarkdownContent content={lessonContents[currentPage].content!} />
-                  ) : lessonContents[currentPage]?.media_url ? (
-                    <a className="font-bold text-primary underline" href={lessonContents[currentPage].media_url!} target="_blank" rel="noreferrer">فتح المادة التعليمية</a>
+                  ) : displayPages[currentPage]?.content ? (
+                    <MarkdownContent content={displayPages[currentPage].content!} />
+                  ) : "media_url" in displayPages[currentPage] && displayPages[currentPage].media_url ? (
+                    <a className="font-bold text-primary underline" href={displayPages[currentPage].media_url!} target="_blank" rel="noreferrer">فتح المادة التعليمية</a>
                   ) : (
                     <p className="text-muted-foreground">لا يوجد محتوى في هذه الصفحة.</p>
                   )}
@@ -207,18 +256,18 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               )}
             </div>
 
-            {!contentsLoading && lessonContents.length > 1 && (
+            {!contentsLoading && displayPages.length > 1 && (
               <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
                 <Button variant="outline" size="lg" onClick={() => setCurrentPage((page) => Math.max(0, page - 1))} disabled={currentPage === 0}>
                   <ChevronRight className="ms-1 size-4" />
                   السابق
                 </Button>
                 <div className="flex items-center gap-1.5" aria-label="مؤشر صفحات الدرس">
-                  {lessonContents.map((item, index) => (
+                  {displayPages.map((item, index) => (
                     <span key={item.id} className={`h-2 rounded-full transition-all ${index === currentPage ? "w-6 bg-primary" : "w-2 bg-muted"}`} />
                   ))}
                 </div>
-                <Button variant="gold" size="lg" onClick={() => setCurrentPage((page) => Math.min(lessonContents.length - 1, page + 1))} disabled={currentPage === lessonContents.length - 1}>
+                <Button variant="gold" size="lg" onClick={() => setCurrentPage((page) => Math.min(displayPages.length - 1, page + 1))} disabled={currentPage === displayPages.length - 1}>
                   التالي
                   <ChevronLeft className="ms-1 size-4" />
                 </Button>
