@@ -86,6 +86,9 @@ export function AssistantPage() {
         if (error.status === 401) {
           errorMessage =
             "تعذر التحقق من جلسة الطالب. أعيدي تحميل الصفحة وحاولي مرة أخرى.";
+        } else if (error.status === 429) {
+          errorMessage =
+            "لقد وصلت إلى الحد المسموح من الأسئلة خلال دقيقة واحدة. انتظري قليلًا ثم حاولي مجددًا.";
         } else if (error.status === 503) {
           errorMessage =
             "خدمة الذكاء الاصطناعي لم تكتمل إعداداتها بعد.";
