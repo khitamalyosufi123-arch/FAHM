@@ -219,7 +219,7 @@ export function AssistantPage() {
                           components={{
                             table: ({ children }) => (
                               <div className="my-3 w-full overflow-x-auto rounded-lg border border-border">
-                                <table className="w-full min-w-[420px] border-collapse text-right text-xs sm:text-sm">
+                                <table className="w-full min-w-[420px] border-collapse text-right text-sm">
                                   {children}
                                 </table>
                               </div>
