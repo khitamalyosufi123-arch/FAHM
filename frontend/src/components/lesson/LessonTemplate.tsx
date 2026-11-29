@@ -180,10 +180,10 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
         </div>
       </header>
 
-      <div className="container-page py-10 md:py-14">
-        <div className="grid gap-6">
+      <div className="container-page min-w-0 overflow-x-hidden py-6 md:py-14">
+        <div className="grid min-w-0 gap-5 md:gap-6">
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-card md:p-7">
             <h2 className="flex items-center gap-3 text-xl font-bold">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
                 <Target className="size-5" />
@@ -197,7 +197,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                   {objectives.map((objective, index) => (
                     <li
                       key={index}
-                      className="flex items-center gap-3 text-muted-foreground"
+                      className="flex min-w-0 items-start gap-3 text-right text-muted-foreground"
                     >
                       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent/25 text-sm font-bold text-ink">
                         {index + 1}
@@ -229,7 +229,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               )}
             </div>
 
-            <div className="mt-5 min-h-56">
+            <div className="mt-5 min-h-56 min-w-0 break-words">
               {contentsLoading ? (
                 <p className="py-12 text-center text-muted-foreground">جارٍ تحميل صفحات الدرس...</p>
               ) : displayPages.length > 0 ? (
@@ -239,7 +239,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                   )}
                   {"content_type" in displayPages[currentPage] && displayPages[currentPage].content_type === "video" && displayPages[currentPage].media_url ? (
                     <div className="overflow-hidden rounded-xl">
-                      <iframe src={displayPages[currentPage].media_url!} title={displayPages[currentPage].title || "فيديو الدرس"} className="aspect-video w-full" allowFullScreen />
+                      <iframe src={displayPages[currentPage].media_url!} title={displayPages[currentPage].title || "فيديو الدرس"} className="block aspect-video max-h-[220px] w-full md:max-h-none" allowFullScreen />
                     </div>
                   ) : displayPages[currentPage]?.content ? (
                     <MarkdownContent content={displayPages[currentPage].content!} />
@@ -280,17 +280,15 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
             )}
 
             {!contentsLoading && displayPages.length > 1 && (
-              <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
-                <Button variant="outline" size="lg" onClick={() => setCurrentPage((page) => Math.max(0, page - 1))} disabled={currentPage === 0}>
+              <div className="mt-8 flex min-w-0 items-center justify-between gap-2 border-t border-border pt-5">
+                <Button variant="outline" size="lg" className="shrink-0 px-3" onClick={() => setCurrentPage((page) => Math.max(0, page - 1))} disabled={currentPage === 0}>
                   <ChevronRight className="ms-1 size-4" />
                   السابق
                 </Button>
-                <div className="flex items-center gap-1.5" aria-label="مؤشر صفحات الدرس">
-                  {displayPages.map((item, index) => (
-                    <span key={item.id} className={`h-2 rounded-full transition-all ${index === currentPage ? "w-6 bg-primary" : "w-2 bg-muted"}`} />
-                  ))}
-                </div>
-                <Button variant="gold" size="lg" onClick={() => setCurrentPage((page) => Math.min(displayPages.length - 1, page + 1))} disabled={currentPage === displayPages.length - 1}>
+                <span className="min-w-0 flex-1 text-center text-sm font-semibold text-muted-foreground">
+                  {currentPage + 1} / {displayPages.length}
+                </span>
+                <Button variant="gold" size="lg" className="shrink-0 px-3" onClick={() => setCurrentPage((page) => Math.min(displayPages.length - 1, page + 1))} disabled={currentPage === displayPages.length - 1}>
                   التالي
                   <ChevronLeft className="ms-1 size-4" />
                 </Button>
@@ -317,7 +315,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                   />
                 </div>
               ) : (
-                <div className="placeholder-slot grid aspect-video place-items-center">
+                <div className="placeholder-slot grid aspect-video max-h-[220px] place-items-center md:max-h-none">
                   <div className="text-center text-muted-foreground">
                     <PlayCircle className="mx-auto size-14 text-primary/60" />
                     <p className="mt-2 text-sm">
