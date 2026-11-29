@@ -256,6 +256,29 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               )}
             </div>
 
+            {!contentsLoading && displayPages.length > 0 && currentPage === displayPages.length - 1 && (
+              <div className="mt-8 rounded-xl border border-border bg-secondary/40 p-5">
+                <h3 className="text-lg font-bold">أكملت صفحات الدرس؟</h3>
+                {progressLoading ? (
+                  <p className="mt-3 text-sm text-muted-foreground">جارٍ تحميل حالة التقدم...</p>
+                ) : isCompleted ? (
+                  <p className="mt-3 flex items-center gap-2 font-medium text-green-600">
+                    <CheckCircle2 className="size-5" />
+                    لقد أكملت هذا الدرس بنجاح.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-2 text-sm text-muted-foreground">يمكنك الآن تسجيل إكمال الدرس.</p>
+                    <Button variant="gold" size="xl" className="mt-4" onClick={handleCompleteLesson} disabled={savingProgress}>
+                      {savingProgress ? "جارٍ الحفظ..." : "إكمال الدرس"}
+                      {!savingProgress && <CheckCircle2 />}
+                    </Button>
+                  </>
+                )}
+                {progressError && <p className="mt-3 text-sm text-destructive">{progressError}</p>}
+              </div>
+            )}
+
             {!contentsLoading && displayPages.length > 1 && (
               <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
                 <Button variant="outline" size="lg" onClick={() => setCurrentPage((page) => Math.max(0, page - 1))} disabled={currentPage === 0}>
@@ -306,42 +329,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
-            <h2 className="text-lg font-bold">تقدمك في هذا الدرس</h2>
 
-            {progressLoading ? (
-              <p className="mt-3 text-sm text-muted-foreground">
-                جارٍ تحميل حالة التقدم...
-              </p>
-            ) : isCompleted ? (
-              <p className="mt-3 flex items-center gap-2 font-medium text-green-600">
-                <CheckCircle2 className="size-5" />
-                لقد أكملت هذا الدرس بنجاح.
-              </p>
-            ) : (
-              <div className="mt-3">
-                <p className="text-sm text-muted-foreground">
-                  عند الانتهاء من دراسة الدرس، اضغط على الزر لتسجيل إكماله.
-                </p>
-                <Button
-                  variant="gold"
-                  size="xl"
-                  className="mt-4"
-                  onClick={handleCompleteLesson}
-                  disabled={savingProgress}
-                >
-                  {savingProgress ? "جارٍ الحفظ..." : "إكمال الدرس"}
-                  {!savingProgress && <CheckCircle2 />}
-                </Button>
-              </div>
-            )}
-
-            {progressError && (
-              <p className="mt-3 text-sm text-destructive">
-                {progressError}
-              </p>
-            )}
-          </section>
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             <BackHomeLink />
