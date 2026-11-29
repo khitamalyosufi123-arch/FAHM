@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   ArrowUp,
   Bot,
@@ -207,7 +209,44 @@ export function AssistantPage() {
                         : "rounded-tl-sm bg-muted text-foreground"
                     }`}
                   >
-                    {message.content}
+                    {message.role === "assistant" ? (
+                      <div
+                        dir="rtl"
+                        className="space-y-3 text-right [&_h1]:mb-3 [&_h1]:mt-5 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:font-semibold [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pr-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pr-6 [&_li]:ps-1 [&_strong]:font-bold [&_blockquote]:my-3 [&_blockquote]:border-r-2 [&_blockquote]:border-primary [&_blockquote]:pr-3 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-border [&_code]:rounded [&_code]:bg-background/70 [&_code]:px-1 [&_code]:py-0.5 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-background/70 [&_pre]:p-3"
+                      >
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            table: ({ children }) => (
+                              <div className="my-3 w-full overflow-x-auto rounded-lg border border-border">
+                                <table className="w-full min-w-[420px] border-collapse text-right text-xs sm:text-sm">
+                                  {children}
+                                </table>
+                              </div>
+                            ),
+                            thead: ({ children }) => (
+                              <thead className="bg-primary/10">{children}</thead>
+                            ),
+                            th: ({ children }) => (
+                              <th className="border-b border-border px-3 py-2 font-bold">
+                                {children}
+                              </th>
+                            ),
+                            td: ({ children }) => (
+                              <td className="border-b border-border px-3 py-2 align-top">
+                                {children}
+                              </td>
+                            ),
+                          }}
+                        >
+                          {message.content}
+                        </ReactMarkdown>
+                      </div>
+                    ) : (
+                      <div dir="rtl" className="whitespace-pre-wrap text-right">
+                        {message.content}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))
