@@ -100,8 +100,8 @@ function validateMessage(message) {
         throw new Error('Message is too long');
     }
 
-    const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i;
-    const phonePattern = /(?:\\+?\\d[\\d\\s()-]{8,}\\d)/;
+    const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+    const phonePattern = /(?:\+?\d[\d\s()-]{8,}\d)/;
 
     if (
         emailPattern.test(cleanMessage) ||
