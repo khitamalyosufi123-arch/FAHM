@@ -9,11 +9,17 @@ import {
   ArrowRight,
   MessageCircle,
   Sparkles,
+  Send,
+  LoaderCircle,
+  Bot,
+  User,
 } from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
+import { apiFetch, ApiError } from "@/lib/api";
+import { ensureAnonymousSession } from "@/lib/supabase";
 
 const stages = [
   {
@@ -36,33 +42,125 @@ const stages = [
   },
 ];
 
+const stageContent = [
+  {
+    heading: "ماذا لو اختفى الحديد من العالم؟",
+    description:
+      "افترض أن جميع ذرات عنصر الحديد اختفت فجأة من الأرض. كيف سيتغير عالمنا؟",
+    question: "ما أول شيء تتوقع أن يتأثر باختفاء الحديد؟",
+  },
+  {
+    heading: "لنبحث عن الأسباب",
+    description:
+      "حان وقت البحث في الأسباب العلمية وراء النتائج التي توقعتها.",
+    question: "لماذا تعتقد أن اختفاء الحديد سيؤثر في هذه المجالات؟",
+  },
+  {
+    heading: "حان وقت التفكير في الحلول",
+    description:
+      "بعد استكشاف آثار اختفاء الحديد، فكّر في البدائل الممكنة.",
+    question: "ما البدائل التي تقترحها لتعويض بعض استخدامات الحديد؟",
+  },
+];
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+type ChatResponse = {
+  answer: string;
+};
+
 export function WhatIfPage() {
   const [stage, setStage] = useState(0);
   const [answer, setAnswer] = useState("");
-  const [element] = useState("الحديد (Fe)");
-
-  const stageContent = [
-    {
-      heading: "ماذا لو اختفى الحديد من العالم؟",
-      description:
-        "تخيّل أن جميع ذرات الحديد اختفت فجأة من الأرض. كيف ستتغير حياتنا؟ ماذا سيحدث للصناعة وللكائنات الحية؟",
-      question: "ما أول شيء تتوقع أن يتأثر باختفاء الحديد؟",
-    },
-    {
-      heading: "لنبحث عن الأسباب",
-      description:
-        "الحديد يدخل في صناعة المباني والآلات ووسائل النقل، كما يؤدي دورًا مهمًا في جسم الإنسان.",
-      question: "لماذا تعتقد أن اختفاء الحديد سيؤثر في هذه المجالات؟",
-    },
-    {
-      heading: "حان وقت التفكير في الحلول",
-      description:
-        "بعد أن تعرفت على بعض آثار اختفاء الحديد، حاول التفكير في البدائل الممكنة. هل يمكن الاستغناء عنه تمامًا؟",
-      question: "ما البدائل التي تقترحها لتعويض بعض استخدامات الحديد؟",
-    },
-  ];
+  const [histories, setHistories] = useState<
+    Record<number, ChatMessage[]>
+  >({
+    1: [],
+    2: [],
+    3: [],
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const current = stageContent[stage];
+  const currentHistory = histories[stage + 1] || [];
+
+  async function sendAnswer() {
+    const message = answer.trim();
+
+    if (!message || loading) {
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setAnswer("");
+
+    try {
+      const session = await ensureAnonymousSession();
+
+      const result = await apiFetch<ChatResponse>(
+        "/api/ai/what-if",
+        {
+          method: "POST",
+          accessToken: session.access_token,
+          body: {
+            message,
+            stage: stage + 1,
+            history: currentHistory,
+          },
+        }
+      );
+
+      if (!result.answer) {
+        throw new Error("لم يصل رد من المساعد");
+      }
+
+      setHistories((previous) => ({
+        ...previous,
+        [stage + 1]: [
+          ...(previous[stage + 1] || []),
+          { role: "user", content: message },
+          { role: "assistant", content: result.answer },
+        ],
+      }));
+    } catch (err) {
+      setAnswer(message);
+
+      if (err instanceof ApiError) {
+        if (err.status === 401) {
+          setError("انتهت جلسة الطالب. أعد تحميل الصفحة وحاول مجددًا.");
+        } else if (err.status === 429) {
+          setError("وصلت إلى الحد المسموح من الأسئلة. انتظر قليلًا ثم حاول.");
+        } else if (err.status === 503) {
+          setError("خدمة الذكاء الاصطناعي غير مكتملة الإعداد حاليًا.");
+        } else {
+          setError("تعذر إرسال الإجابة. حاول مرة أخرى.");
+        }
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "حدث خطأ غير متوقع. حاول مرة أخرى."
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function changeStage(nextStage: number) {
+    if (loading || nextStage < 0 || nextStage > 2) {
+      return;
+    }
+
+    setStage(nextStage);
+    setAnswer("");
+    setError("");
+  }
 
   return (
     <>
@@ -70,7 +168,7 @@ export function WhatIfPage() {
         eyebrow="تجربة التفكير العلمي"
         title="ماذا لو اختفى هذا العنصر؟"
         subtitle="What If This Element Disappeared?"
-        description="رحلة علمية تكتشف فيها أثر اختفاء العناصر الكيميائية من عالمنا."
+        description="رحلة علمية تناقش فيها آثار اختفاء العناصر الكيميائية وتبحث عن الأسباب والحلول."
         icon={Atom}
         actions={<BackHomeLink />}
       />
@@ -83,8 +181,10 @@ export function WhatIfPage() {
                 <Atom className="size-7" />
               </span>
               <div>
-                <p className="text-sm text-muted-foreground">العنصر المختار</p>
-                <h2 className="text-xl font-bold">{element}</h2>
+                <p className="text-sm text-muted-foreground">
+                  العنصر المختار
+                </p>
+                <h2 className="text-xl font-bold">الحديد (Fe)</h2>
               </div>
             </div>
 
@@ -92,16 +192,15 @@ export function WhatIfPage() {
               {stages.map((item, index) => {
                 const Icon = item.icon;
                 const active = stage === index;
-                const completed = stage > index;
+                const completed =
+                  (histories[index + 1] || []).length > 0;
 
                 return (
                   <button
                     key={item.number}
                     type="button"
-                    onClick={() => {
-                      setStage(index);
-                      setAnswer("");
-                    }}
+                    disabled={loading}
+                    onClick={() => changeStage(index)}
                     className={`rounded-xl border p-3 text-center transition-colors ${
                       active
                         ? "border-primary bg-primary/10 text-primary"
@@ -146,11 +245,53 @@ export function WhatIfPage() {
                 <p className="mt-3 leading-7">{current.question}</p>
               </div>
 
+              <div className="mt-6 space-y-4">
+                {currentHistory.map((item, index) => (
+                  <div
+                    key={`${stage}-${index}`}
+                    className={`flex gap-3 ${
+                      item.role === "user"
+                        ? "flex-row-reverse"
+                        : "flex-row"
+                    }`}
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+                      {item.role === "user" ? (
+                        <User className="size-5" />
+                      ) : (
+                        <Bot className="size-5" />
+                      )}
+                    </span>
+
+                    <div
+                      className={`max-w-[85%] rounded-2xl p-4 leading-7 ${
+                        item.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-border bg-card"
+                      }`}
+                    >
+                      {item.content}
+                    </div>
+                  </div>
+                ))}
+
+                {loading && (
+                  <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
+                    <LoaderCircle className="size-5 animate-spin text-primary" />
+                    <span className="text-sm text-muted-foreground">
+                      فَهْم يفكر في إجابتك...
+                    </span>
+                  </div>
+                )}
+              </div>
+
               <label
                 htmlFor="student-answer"
                 className="mt-6 block font-semibold"
               >
-                ما رأيك؟
+                {currentHistory.length === 0
+                  ? "اكتب إجابتك وابدأ النقاش"
+                  : "تابع النقاش مع فَهْم"}
               </label>
 
               <textarea
@@ -159,32 +300,49 @@ export function WhatIfPage() {
                 onChange={(event) => setAnswer(event.target.value)}
                 placeholder="اكتب فكرتك هنا..."
                 rows={4}
-                className="mt-3 w-full rounded-xl border border-border bg-card p-4 outline-none focus:border-primary"
+                disabled={loading}
+                maxLength={2000}
+                className="mt-3 w-full rounded-xl border border-border bg-card p-4 outline-none focus:border-primary disabled:opacity-60"
               />
 
-              <div className="mt-5 flex flex-wrap justify-between gap-3">
+              {error && (
+                <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap justify-between gap-3">
                 <Button
                   variant="outline"
-                  disabled={stage === 0}
-                  onClick={() => {
-                    setStage((value) => value - 1);
-                    setAnswer("");
-                  }}
+                  disabled={stage === 0 || loading}
+                  onClick={() => changeStage(stage - 1)}
                 >
                   <ArrowRight className="ml-2 size-4" />
                   المرحلة السابقة
                 </Button>
 
                 <Button
-                  disabled={stage === 2}
-                  onClick={() => {
-                    setStage((value) => value + 1);
-                    setAnswer("");
-                  }}
+                  disabled={!answer.trim() || loading}
+                  onClick={sendAnswer}
                 >
-                  المرحلة التالية
-                  <ArrowLeft className="mr-2 size-4" />
+                  {loading ? (
+                    <LoaderCircle className="ml-2 size-4 animate-spin" />
+                  ) : (
+                    <Send className="ml-2 size-4" />
+                  )}
+                  إرسال الإجابة
                 </Button>
+
+                {stage < 2 && (
+                  <Button
+                    variant="outline"
+                    disabled={loading}
+                    onClick={() => changeStage(stage + 1)}
+                  >
+                    المرحلة التالية
+                    <ArrowLeft className="mr-2 size-4" />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
