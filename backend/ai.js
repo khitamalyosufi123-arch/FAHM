@@ -121,7 +121,7 @@ async function requestGroq(messages) {
             body: JSON.stringify({
                 model,
                 messages,
-                max_completion_tokens: 700
+                max_completion_tokens: 1800
             }),
             signal: controller.signal
         });
