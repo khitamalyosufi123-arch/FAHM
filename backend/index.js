@@ -2,7 +2,10 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
-const { chatWithAI } = require('./ai');
+const {
+    chatWithAI,
+    chatWithWhatIfAI
+} = require('./ai');
 const createUserClient = require('./user-client');
 
 const {
@@ -45,29 +48,21 @@ app.use(cors({
 
 app.use(express.json({ limit: '10kb' }));
 
-// الحد الأقصى لطول سؤال المساعد
 const MAX_MESSAGE_LENGTH = 2000;
-
-// إعدادات حماية مساعد فَهْم
 const AI_RATE_LIMIT = 10;
 const AI_RATE_WINDOW = 60 * 1000;
 
-// تخزين مؤقت لعدد طلبات كل طالب
 const aiRequestLog = new Map();
 
-// التحقق من عدد طلبات الطالب خلال آخر دقيقة
 function checkAIRateLimit(learnerId) {
     const now = Date.now();
 
-    // استرجاع الطلبات السابقة للطالب
     const previousRequests = aiRequestLog.get(learnerId) || [];
 
-    // الاحتفاظ بالطلبات التي لم يمض عليها 60 ثانية
     const recentRequests = previousRequests.filter(
         timestamp => now - timestamp < AI_RATE_WINDOW
     );
 
-    // إذا وصل الطالب إلى الحد المسموح
     if (recentRequests.length >= AI_RATE_LIMIT) {
         const remainingTime = Math.ceil(
             (AI_RATE_WINDOW - (now - recentRequests[0])) / 1000
@@ -81,7 +76,6 @@ function checkAIRateLimit(learnerId) {
         };
     }
 
-    // تسجيل الطلب الجديد
     recentRequests.push(now);
     aiRequestLog.set(learnerId, recentRequests);
 
@@ -91,7 +85,6 @@ function checkAIRateLimit(learnerId) {
     };
 }
 
-// استخراج Access Token من الطلب
 function getAccessToken(req) {
     const authorization = req.headers.authorization;
 
@@ -102,7 +95,6 @@ function getAccessToken(req) {
     return authorization.slice(7).trim() || null;
 }
 
-// التحقق من صلاحية جلسة المتعلم
 async function verifyUserSession(accessToken) {
     const supabase = createUserClient(accessToken);
 
@@ -113,6 +105,46 @@ async function verifyUserSession(accessToken) {
     }
 
     return data.user;
+}
+
+async function authenticateAIRequest(req, res) {
+    const accessToken = getAccessToken(req);
+
+    if (!accessToken) {
+        res.status(401).json({
+            error: 'Authentication required'
+        });
+        return null;
+    }
+
+    let user;
+
+    try {
+        user = await verifyUserSession(accessToken);
+    } catch (error) {
+        res.status(401).json({
+            error: 'Invalid or expired user session'
+        });
+        return null;
+    }
+
+    const rateLimit = checkAIRateLimit(user.id);
+
+    if (!rateLimit.allowed) {
+        res.set(
+            'Retry-After',
+            String(rateLimit.retryAfterSeconds)
+        );
+
+        res.status(429).json({
+            error: 'لقد وصلت إلى الحد المسموح من الأسئلة خلال دقيقة واحدة. انتظر قليلًا ثم حاول مجددًا.',
+            retryAfterSeconds: rateLimit.retryAfterSeconds
+        });
+
+        return null;
+    }
+
+    return user;
 }
 
 // جلب وحدات قسم محدد
@@ -349,10 +381,9 @@ app.post('/api/progress/:lessonId', async (req, res) => {
     }
 });
 
-// إرسال سؤال إلى مساعد فَهْم الذكي
+// مساعد الكيمياء الأساسي
 app.post('/api/ai/chat', async (req, res) => {
     try {
-        // التحقق من وجود السؤال وصحته
         const { message } = req.body || {};
 
         if (typeof message !== 'string' || !message.trim()) {
@@ -361,60 +392,110 @@ app.post('/api/ai/chat', async (req, res) => {
             });
         }
 
-        // التحقق من طول السؤال
         if (message.trim().length > MAX_MESSAGE_LENGTH) {
             return res.status(400).json({
                 error: 'Message is too long'
             });
         }
 
-        // التحقق من وجود رمز الدخول
-        const accessToken = getAccessToken(req);
+        const user = await authenticateAIRequest(req, res);
 
-        if (!accessToken) {
-            return res.status(401).json({
-                error: 'Authentication required'
-            });
+        if (!user) {
+            return;
         }
 
-        // التحقق من صلاحية جلسة الطالب
-        let user;
-
-        try {
-            user = await verifyUserSession(accessToken);
-        } catch (authError) {
-            return res.status(401).json({
-                error: 'Invalid or expired user session'
-            });
-        }
-
-        // تطبيق حد الاستخدام لكل طالب
-        const rateLimit = checkAIRateLimit(user.id);
-
-        if (!rateLimit.allowed) {
-            res.set(
-                'Retry-After',
-                String(rateLimit.retryAfterSeconds)
-            );
-
-            return res.status(429).json({
-                error: 'لقد وصلت إلى الحد المسموح من الأسئلة خلال دقيقة واحدة. انتظر قليلًا ثم حاول مجددًا.',
-                retryAfterSeconds: rateLimit.retryAfterSeconds
-            });
-        }
-
-        // إرسال السؤال إلى الذكاء الاصطناعي
         const answer = await chatWithAI(message);
 
-        return res.json({
-            answer
-        });
+        return res.json({ answer });
 
     } catch (error) {
         console.error('AI chat error:', error.message);
 
         if (
             error.message === 'Message is too long' ||
+            error.message ===
+            'Please remove personal contact information from your message'
+        ) {
+            return res.status(400).json({
+                error: error.message
+            });
+        }
+
+        if (
+            error.message === 'GROQ_API_KEY is not configured' ||
+            error.message === 'GROQ_MODEL is not configured'
+        ) {
+            return res.status(503).json({
+                error: 'AI service is not configured yet'
+            });
+        }
+
+        return res.status(502).json({
+            error: 'Could not get an AI response. Please try again.'
+        });
+    }
+});
+
+// محاور تجربة ماذا لو اختفى هذا العنصر
+app.post('/api/ai/what-if', async (req, res) => {
+    try {
+        const {
+            message,
+            stage,
+            history
+        } = req.body || {};
+
+        if (typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({
+                error: 'Message is required'
+            });
+        }
+
+        if (message.trim().length > MAX_MESSAGE_LENGTH) {
+            return res.status(400).json({
+                error: 'Message is too long'
+            });
+        }
+
+        if (![1, 2, 3].includes(stage)) {
+            return res.status(400).json({
+                error: 'Invalid stage'
+            });
+        }
+
+        if (
+            history !== undefined &&
+            (
+                !Array.isArray(history) ||
+                history.length > 12
+            )
+        ) {
+            return res.status(400).json({
+                error: 'Invalid conversation history'
+            });
+        }
+
+        const user = await authenticateAIRequest(req, res);
+
+        if (!user) {
+            return;
+        }
+
+        const answer = await chatWithWhatIfAI(
+            message,
+            stage,
+            history || []
+        );
+
+        return res.json({ answer });
+
+    } catch (error) {
+        console.error('What If AI error:', error.message);
+
+        if (
+            error.message === 'Message is too long' ||
+            error.message === 'Invalid stage' ||
+            error.message === 'Invalid conversation history' ||
             error.message ===
             'Please remove personal contact information from your message'
         ) {
