@@ -7,11 +7,14 @@ import {
   User,
   MessageCircle,
   FlaskConical,
+  LoaderCircle,
 } from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
+import { apiFetch, ApiError } from "@/lib/api";
+import { ensureAnonymousSession } from "@/lib/supabase";
 
 type Message = {
   id: number;
@@ -30,11 +33,12 @@ const MAX_LENGTH = 2000;
 export function AssistantPage() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSend() {
+  async function handleSend() {
     const trimmedQuestion = question.trim();
 
-    if (!trimmedQuestion || trimmedQuestion.length > MAX_LENGTH) {
+    if (!trimmedQuestion || trimmedQuestion.length > MAX_LENGTH || isLoading) {
       return;
     }
 
@@ -48,6 +52,62 @@ export function AssistantPage() {
     ]);
 
     setQuestion("");
+    setIsLoading(true);
+
+    try {
+      const session = await ensureAnonymousSession();
+
+      const result = await apiFetch<{ answer: string }>("/api/ai/chat", {
+        method: "POST",
+        accessToken: session.access_token,
+        body: {
+          message: trimmedQuestion,
+        },
+      });
+
+      if (!result.answer || !result.answer.trim()) {
+        throw new Error("Empty AI response");
+      }
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content: result.answer,
+        },
+      ]);
+    } catch (error) {
+      let errorMessage =
+        "تعذر الاتصال بالمساعد حاليًا. تحققي من اتصال الإنترنت وحاولي مرة أخرى.";
+
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          errorMessage =
+            "تعذر التحقق من جلسة الطالب. أعيدي تحميل الصفحة وحاولي مرة أخرى.";
+        } else if (error.status === 503) {
+          errorMessage =
+            "خدمة الذكاء الاصطناعي لم تكتمل إعداداتها بعد.";
+        } else if (error.status === 400) {
+          errorMessage =
+            "تعذر قبول السؤال. تأكدي من خلوه من معلومات الاتصال الشخصية.";
+        } else if (error.status === 502) {
+          errorMessage =
+            "حدثت مشكلة أثناء الحصول على الإجابة من نموذج الذكاء الاصطناعي.";
+        }
+      }
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content: errorMessage,
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handleSuggestedQuestion(value: string) {
@@ -65,7 +125,6 @@ export function AssistantPage() {
         />
 
         <section className="flex min-h-[65vh] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          {/* رأس المحادثة */}
           <div className="flex items-center gap-3 border-b border-border p-4">
             <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Bot size={25} />
@@ -81,7 +140,6 @@ export function AssistantPage() {
             <Sparkles className="mr-auto text-primary" size={21} />
           </div>
 
-          {/* منطقة المحادثة */}
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
             {messages.length === 0 ? (
               <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 py-10 text-center">
@@ -139,7 +197,7 @@ export function AssistantPage() {
                   </div>
 
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${
+                    className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-7 ${
                       message.role === "user"
                         ? "rounded-tr-sm bg-primary text-primary-foreground"
                         : "rounded-tl-sm bg-muted text-foreground"
@@ -150,14 +208,26 @@ export function AssistantPage() {
                 </div>
               ))
             )}
+
+            {isLoading && (
+              <div className="flex items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Bot size={19} />
+                </div>
+
+                <div className="flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                  <LoaderCircle size={17} className="animate-spin" />
+                  فَهْم يجهز الإجابة...
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* منطقة كتابة السؤال */}
           <div className="border-t border-border bg-background p-4">
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                handleSend();
+                void handleSend();
               }}
               className="flex items-end gap-2"
             >
@@ -169,23 +239,28 @@ export function AssistantPage() {
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
-                    handleSend();
+                    void handleSend();
                   }
                 }}
                 placeholder="اكتب سؤالك هنا..."
                 rows={2}
                 maxLength={MAX_LENGTH}
-                className="min-h-12 flex-1 resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm leading-6 outline-none transition-colors focus:border-primary"
+                disabled={isLoading}
+                className="min-h-12 flex-1 resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm leading-6 outline-none transition-colors focus:border-primary disabled:opacity-60"
               />
 
               <Button
                 type="submit"
                 size="icon"
-                disabled={!question.trim()}
+                disabled={!question.trim() || isLoading}
                 aria-label="إرسال السؤال"
                 className="size-12 shrink-0 rounded-xl"
               >
-                <ArrowUp size={21} />
+                {isLoading ? (
+                  <LoaderCircle size={21} className="animate-spin" />
+                ) : (
+                  <ArrowUp size={21} />
+                )}
               </Button>
             </form>
 
@@ -201,8 +276,8 @@ export function AssistantPage() {
 
             <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3">
               <p className="text-center text-xs leading-6 text-muted-foreground">
-                هذه نسخة تجريبية من واجهة المساعد.
-                سيتم تفعيل استقبال الإجابات الذكية بعد اكتمال الربط بالخادم.
+                لا تكتبي معلوماتك الشخصية في المحادثة.
+                يساعدك فَهْم على تعلم الكيمياء وفهم مفاهيمها.
               </p>
             </div>
           </div>
