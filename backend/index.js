@@ -4,6 +4,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { chatWithAI } = require('./ai');
+const createUserClient = require('./user-client');
 
 const {
     getLearnerProgress,
@@ -43,7 +44,7 @@ app.use(cors({
     ]
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 
 // استخراج Access Token من الطلب
 function getAccessToken(req) {
@@ -53,7 +54,20 @@ function getAccessToken(req) {
         return null;
     }
 
-    return authorization.split(' ')[1];
+    return authorization.slice(7).trim() || null;
+}
+
+// التحقق من صلاحية جلسة المتعلم
+async function verifyUserSession(accessToken) {
+    const supabase = createUserClient(accessToken);
+
+    const { data, error } = await supabase.auth.getUser(accessToken);
+
+    if (error || !data.user) {
+        throw new Error('Invalid or expired user session');
+    }
+
+    return data.user;
 }
 
 // جلب وحدات قسم محدد
@@ -293,6 +307,16 @@ app.post('/api/progress/:lessonId', async (req, res) => {
 // إرسال سؤال إلى مساعد فَهْم الذكي
 app.post('/api/ai/chat', async (req, res) => {
     try {
+        // التحقق من وجود رمز الدخول
+        const accessToken = getAccessToken(req);
+
+        if (!accessToken) {
+            return res.status(401).json({
+                error: 'Authentication required'
+            });
+        }
+
+        // التحقق من محتوى السؤال
         const { message } = req.body || {};
 
         if (typeof message !== 'string' || !message.trim()) {
@@ -301,27 +325,32 @@ app.post('/api/ai/chat', async (req, res) => {
             });
         }
 
+        // التحقق من صلاحية جلسة الطالب
+        try {
+            await verifyUserSession(accessToken);
+        } catch (authError) {
+            return res.status(401).json({
+                error: 'Invalid or expired user session'
+            });
+        }
+
+        // إرسال السؤال إلى الذكاء الاصطناعي
         const answer = await chatWithAI(message);
 
-        res.json({
+        return res.json({
             answer
         });
 
     } catch (error) {
         console.error('AI chat error:', error.message);
 
-        if (error.message === 'Message is too long') {
-            return res.status(400).json({
-                error: 'Message is too long'
-            });
-        }
-
         if (
+            error.message === 'Message is too long' ||
             error.message ===
             'Please remove personal contact information from your message'
         ) {
             return res.status(400).json({
-                error: 'Please do not include personal contact information'
+                error: error.message
             });
         }
 
@@ -334,7 +363,7 @@ app.post('/api/ai/chat', async (req, res) => {
             });
         }
 
-        res.status(502).json({
+        return res.status(502).json({
             error: 'Could not get an AI response. Please try again.'
         });
     }
