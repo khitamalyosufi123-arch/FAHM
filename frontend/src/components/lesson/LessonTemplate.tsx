@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   BookOpenText,
   PlayCircle,
   Target,
@@ -17,6 +19,16 @@ import { MarkdownContent } from "@/components/lesson/MarkdownContent";
 import { ensureAnonymousSession } from "@/lib/supabase";
 import type { Lesson } from "@/routes/lessons.$lessonId";
 
+type LessonContent = {
+  id: number;
+  lesson_id: number;
+  content_type: string;
+  title: string | null;
+  content: string | null;
+  media_url: string | null;
+  sort_order: number;
+};
+
 type LessonProgress = {
   lesson_id: number;
   is_completed: boolean;
@@ -31,6 +43,9 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
       : [];
 
   const [isCompleted, setIsCompleted] = useState(false);
+  const [lessonContents, setLessonContents] = useState<LessonContent[]>([]);
+  const [contentsLoading, setContentsLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(0);
   const [progressLoading, setProgressLoading] = useState(true);
   const [savingProgress, setSavingProgress] = useState(false);
   const [progressError, setProgressError] = useState("");
@@ -62,6 +77,17 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     void fetchProgress();
   }, [fetchProgress]);
+
+  useEffect(() => {
+    let active = true;
+    setContentsLoading(true);
+    setCurrentPage(0);
+    apiFetch<LessonContent[]>(`/api/lessons/${lesson.id}/contents`)
+      .then((items) => { if (active) setLessonContents(Array.isArray(items) ? items : []); })
+      .catch((error) => { console.error("Error fetching lesson contents:", error); if (active) setLessonContents([]); })
+      .finally(() => { if (active) setContentsLoading(false); });
+    return () => { active = false; };
+  }, [lesson.id]);
 
   const handleCompleteLesson = async () => {
     try {
@@ -140,22 +166,64 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
           </section>
 
           <section className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
-            <h2 className="flex items-center gap-3 text-xl font-bold">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                <BookOpenText className="size-5" />
-              </span>
-              ملخص الدرس
-            </h2>
-
-            <div className="mt-4">
-              {lesson.content ? (
-                <MarkdownContent content={lesson.content} />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  لا يوجد ملخص متاح لهذا الدرس حاليًا.
-                </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-3 text-xl font-bold">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                  <BookOpenText className="size-5" />
+                </span>
+                محتوى الدرس
+              </h2>
+              {!contentsLoading && (
+                <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-primary">
+                  الصفحة {currentPage + 1} من {Math.max(lessonContents.length, 1)}
+                </span>
               )}
             </div>
+
+            <div className="mt-5 min-h-56">
+              {contentsLoading ? (
+                <p className="py-12 text-center text-muted-foreground">جارٍ تحميل صفحات الدرس...</p>
+              ) : lessonContents.length > 0 ? (
+                <>
+                  {lessonContents[currentPage]?.title && (
+                    <h3 className="mb-4 text-xl font-bold text-primary">{lessonContents[currentPage].title}</h3>
+                  )}
+                  {lessonContents[currentPage]?.content_type === "video" && lessonContents[currentPage]?.media_url ? (
+                    <div className="overflow-hidden rounded-xl">
+                      <iframe src={lessonContents[currentPage].media_url!} title={lessonContents[currentPage].title || "فيديو الدرس"} className="aspect-video w-full" allowFullScreen />
+                    </div>
+                  ) : lessonContents[currentPage]?.content ? (
+                    <MarkdownContent content={lessonContents[currentPage].content!} />
+                  ) : lessonContents[currentPage]?.media_url ? (
+                    <a className="font-bold text-primary underline" href={lessonContents[currentPage].media_url!} target="_blank" rel="noreferrer">فتح المادة التعليمية</a>
+                  ) : (
+                    <p className="text-muted-foreground">لا يوجد محتوى في هذه الصفحة.</p>
+                  )}
+                </>
+              ) : lesson.content ? (
+                <MarkdownContent content={lesson.content} />
+              ) : (
+                <p className="py-12 text-center text-muted-foreground">لا يوجد محتوى متاح لهذا الدرس حاليًا.</p>
+              )}
+            </div>
+
+            {!contentsLoading && lessonContents.length > 1 && (
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
+                <Button variant="outline" size="lg" onClick={() => setCurrentPage((page) => Math.max(0, page - 1))} disabled={currentPage === 0}>
+                  <ChevronRight className="ms-1 size-4" />
+                  السابق
+                </Button>
+                <div className="flex items-center gap-1.5" aria-label="مؤشر صفحات الدرس">
+                  {lessonContents.map((item, index) => (
+                    <span key={item.id} className={`h-2 rounded-full transition-all ${index === currentPage ? "w-6 bg-primary" : "w-2 bg-muted"}`} />
+                  ))}
+                </div>
+                <Button variant="gold" size="lg" onClick={() => setCurrentPage((page) => Math.min(lessonContents.length - 1, page + 1))} disabled={currentPage === lessonContents.length - 1}>
+                  التالي
+                  <ChevronLeft className="ms-1 size-4" />
+                </Button>
+              </div>
+            )}
           </section>
 
           <section className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
