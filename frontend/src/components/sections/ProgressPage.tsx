@@ -26,7 +26,7 @@ type Lesson = {
 
 const learningSections = ["أساسيات الكيمياء", "موضوعات الأولمبياد"];
 
-export function ProgressPage() {
+export function ProgressPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [completedIds, setCompletedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,15 +83,17 @@ export function ProgressPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="رحلتك التعليمية"
-        title="مستوى التقدم"
-        subtitle="تابع ما أنجزته في فَهْم"
-        description="تُحفظ الدروس المكتملة على هذا الجهاز والمتصفح، دون الحاجة إلى حساب أو قاعدة بيانات."
-        icon={Trophy}
-      />
+      {!embedded && (
+        <PageHeader
+          eyebrow="رحلتك التعليمية"
+          title="مستوى التقدم"
+          subtitle="تابع ما أنجزته في فَهْم"
+          description="تُحفظ الدروس المكتملة على هذا الجهاز والمتصفح، دون الحاجة إلى حساب أو قاعدة بيانات."
+          icon={Trophy}
+        />
+      )}
 
-      <section className="container-page py-10 md:py-14">
+      <section className={embedded ? "container-page py-4 md:py-6" : "container-page py-10 md:py-14"}>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
