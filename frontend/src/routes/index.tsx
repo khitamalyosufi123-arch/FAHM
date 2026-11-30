@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Sparkles, Compass, GraduationCap, BookOpen, Atom, Trophy, Bot, MessageCircle, FlaskConical } from "lucide-react";
+import { ArrowLeft, Sparkles, Compass, GraduationCap, Atom, Trophy, Bot, MessageCircle } from "lucide-react";
 import { MoleculeArt } from "@/components/decor/MoleculeArt";
 import { Button } from "@/components/ui/button";
 export const Route=createFileRoute("/")({head:()=>({meta:[{title:"فَهْم | FAHM — منصة تعليم الكيمياء والأولمبياد"},{name:"description",content:"منصة تعليمية متخصصة في تعليم الكيمياء والاستعداد لأولمبيادات الكيمياء."},{property:"og:title",content:"فَهْم | FAHM"},{property:"og:description",content:"منصة فَهْم لتعليم الكيمياء والاستعداد للأولمبياد."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:HomePage});
@@ -28,10 +28,6 @@ function HomePage(){
      <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/assistant"><MessageCircle className="size-4"/> ابدأ المحادثة <ArrowLeft/></Link></Button>
     </div>
    </div>
-  </div></section>
-  <section className="container-page py-9 md:py-12"><div className="grid gap-4 sm:grid-cols-2">
-   <Link to="/lab" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition hover:border-primary/40"><span className="grid size-11 place-items-center rounded-xl bg-secondary text-primary"><FlaskConical className="size-5"/></span><span className="min-w-0 flex-1"><b className="block">المختبر التفاعلي</b><span className="text-xs text-muted-foreground">نماذج وتجارب كيميائية مرئية</span></span><ArrowLeft className="size-4 text-primary"/></Link>
-   <Link to="/explore" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition hover:border-primary/40"><span className="grid size-11 place-items-center rounded-xl bg-secondary text-primary"><BookOpen className="size-5"/></span><span className="min-w-0 flex-1"><b className="block">استكشف الكيمياء</b><span className="text-xs text-muted-foreground">التحديات والأدوات التعليمية</span></span><ArrowLeft className="size-4 text-primary"/></Link>
   </div></section>
  </>;
 }
