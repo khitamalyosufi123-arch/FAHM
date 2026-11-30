@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Atom, Search, X } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { elements, type Element, type ElementCategory } from "@/data/periodicTable";
+import { recordLocalElementExplored } from "@/lib/localAchievements";
 
 const labels: Record<ElementCategory, string> = { alkali: "فلز قلوي", alkaline: "فلز قلوي ترابي", transition: "فلز انتقالي", post: "فلز بعد انتقالي", metalloid: "شبه فلز", nonmetal: "لافلز", halogen: "هالوجين", noble: "غاز نبيل", lanthanoid: "لانثانويد", actinoid: "أكتينويد" };
 const styles: Record<ElementCategory, string> = { alkali: "bg-primary/5 text-primary border-primary/20", alkaline: "bg-primary/10 text-primary border-primary/25", transition: "bg-primary/15 text-primary border-primary/30", post: "bg-primary/20 text-primary border-primary/30", metalloid: "bg-secondary text-secondary-foreground border-primary/20", nonmetal: "bg-secondary/60 text-primary border-primary/20", halogen: "bg-primary/10 text-primary border-primary/35", noble: "bg-primary/5 text-primary border-primary/40", lanthanoid: "bg-secondary text-primary border-primary/30", actinoid: "bg-primary/15 text-primary border-primary/40" };
@@ -14,7 +15,7 @@ export function PeriodicTablePage() {
  const visible = useMemo(() => new Set(filtered.map(e => e.n)),[filtered]);
  const main = elements.filter(e => e.c !== "lanthanoid" && e.c !== "actinoid");
  const fblock = elements.filter(e => e.c === "lanthanoid" || e.c === "actinoid");
- const choose = (element: Element) => setSelected(element);
+ const choose = (element: Element) => { setSelected(element); recordLocalElementExplored(element.n); };
  return <>
   <PageHeader eyebrow="مرجع تفاعلي" title="الجدول الدوري التفاعلي" subtitle="Interactive Periodic Table" description="استكشف العناصر الكيميائية الـ118، وابحث بالاسم أو الرمز أو العدد الذري، ثم اختر أي عنصر لعرض بياناته الأساسية." icon={Atom}/>
   <section className="container-page py-8 md:py-12">
