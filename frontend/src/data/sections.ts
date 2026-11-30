@@ -6,7 +6,6 @@ import {
   Bot,
   ChartNoAxesCombined,
   CalendarDays,
-  Atom,
   type LucideIcon,
 } from "lucide-react";
 
