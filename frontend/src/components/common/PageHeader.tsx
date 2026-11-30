@@ -17,9 +17,9 @@ export function PageHeader({ title, subtitle, description, icon: Icon, eyebrow, 
     <section className="relative overflow-hidden bg-hero">
       <AtomOrnament className="absolute -top-8 -start-10 size-48 text-primary/8" />
       <AtomOrnament className="absolute -bottom-12 end-4 size-36 text-gold/20" />
-      <div className="container-page relative py-10 md:py-14">
-        <div className="mb-6">{actions}</div>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="container-page relative py-7 sm:py-9 md:py-14">
+        {actions && <div className="mb-4 sm:mb-6">{actions}</div>}
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           {Icon && (
             <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-brand">
               <Icon className="size-8" />
@@ -27,7 +27,7 @@ export function PageHeader({ title, subtitle, description, icon: Icon, eyebrow, 
           )}
           <div>
             {eyebrow && <p className="text-sm font-bold text-gold">{eyebrow}</p>}
-            <h1 className="text-3xl font-extrabold md:text-4xl">{title}</h1>
+            <h1 className="break-words text-2xl font-extrabold sm:text-3xl md:text-4xl">{title}</h1>
             {subtitle && (
               <p className="mt-1 text-sm font-semibold tracking-wide text-primary/70" dir="ltr" lang="en">
                 {subtitle}
@@ -35,7 +35,7 @@ export function PageHeader({ title, subtitle, description, icon: Icon, eyebrow, 
             )}
           </div>
         </div>
-        <p className="mt-5 max-w-2xl text-base text-muted-foreground md:text-lg">{description}</p>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base md:text-lg">{description}</p>
       </div>
     </section>
   );
