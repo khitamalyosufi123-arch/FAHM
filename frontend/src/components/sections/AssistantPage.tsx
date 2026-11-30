@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -37,6 +37,12 @@ export function AssistantPage() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const linkedQuestion = params.get("question");
+    if (linkedQuestion) setQuestion(linkedQuestion.slice(0, MAX_LENGTH));
+  }, []);
 
   async function handleSend() {
     const trimmedQuestion = question.trim();
