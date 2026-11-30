@@ -181,9 +181,9 @@ export function SectionPage({ path }: { path: SectionPath }) {
           </div>
         ) : (
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <PlaceholderBlock icon={LayoutGrid} title="الوحدات" note="ستُعرض وحدات هذا القسم لاحقًا." />
-            <PlaceholderBlock icon={FileText} title="الدروس" note="ستُعرض قائمة الدروس لاحقًا." />
-            <PlaceholderBlock icon={ListChecks} title="الأنشطة" note="ستُعرض الأنشطة المرتبطة بهذا القسم لاحقًا." />
+            <PlaceholderBlock icon={LayoutGrid} title="الوحدات" />
+            <PlaceholderBlock icon={FileText} title="الدروس" />
+            <PlaceholderBlock icon={ListChecks} title="الأنشطة" />
           </div>
         )}
 
