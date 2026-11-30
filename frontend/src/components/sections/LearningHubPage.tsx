@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Award, ChartNoAxesCombined } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { ProgressPage } from "@/components/sections/ProgressPage";
 import { AchievementsPage } from "@/components/sections/AchievementsPage";
 
@@ -17,6 +18,7 @@ export function LearningHubPage() {
         subtitle="My Learning Journey"
         description="تابع الدروس التي أكملتها، ونسبة تقدمك، والأوسمة التي فتحتها خلال رحلتك في فَهْم."
         icon={Award}
+        actions={<BackHomeLink />}
       />
       <section className="container-page pt-6 md:pt-8">
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-secondary/50 p-1.5" role="tablist" aria-label="متابعة التعلم">
