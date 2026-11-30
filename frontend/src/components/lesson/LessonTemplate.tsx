@@ -9,6 +9,9 @@ import {
   Target,
   CheckCircle2,
   MessageCircleQuestion,
+  FlaskConical,
+  ClipboardCheck,
+  BrainCircuit,
 } from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
@@ -230,10 +233,26 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               <div className="mt-8 rounded-xl border border-border bg-secondary/40 p-5">
                 <h3 className="text-lg font-bold">أكملت صفحات الدرس؟</h3>
                 {isCompleted ? (
-                  <p className="mt-3 flex items-center gap-2 font-medium text-green-600">
+                  <div className="mt-3 flex items-center gap-2 font-medium text-green-600">
                     <CheckCircle2 className="size-5" />
                     لقد أكملت هذا الدرس بنجاح.
-                  </p>
+                  </div>
+                  <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
+                    <p className="text-sm font-extrabold text-primary">رحلتك التالية</p>
+                    <p className="mt-1 text-sm text-muted-foreground">لا تتوقف عند قراءة الدرس. انتقل بالترتيب من التجربة إلى التقييم ثم التطبيق.</p>
+                    <div className="mt-4 grid gap-3">
+                      <Link to="/lab" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
+                        <span className="flex items-center gap-2"><FlaskConical className="size-5 text-primary"/> 1. المختبر التفاعلي</span><ArrowLeft className="size-4 text-primary"/>
+                      </Link>
+                      <Link to="/practice-hub" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
+                        <span className="flex items-center gap-2"><ClipboardCheck className="size-5 text-primary"/> 2. اختبارات الدروس</span><ArrowLeft className="size-4 text-primary"/>
+                      </Link>
+                      <Link to="/problem-arena" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
+                        <span className="flex items-center gap-2"><BrainCircuit className="size-5 text-primary"/> 3. حل المسائل</span><ArrowLeft className="size-4 text-primary"/>
+                      </Link>
+                    </div>
+                    <p className="mt-3 text-xs leading-6 text-muted-foreground">ملاحظة: المختبر المتاح حاليًا يحتوي على نموذج الإيثين؛ ربط تجربة تفاعلية مستقلة بكل درس ما زال يحتاج إلى إعداد أنشطة الدروس.</p>
+                  </div>
                 ) : (
                   <>
                     <p className="mt-2 text-sm text-muted-foreground">يمكنك الآن تسجيل إكمال الدرس.</p>
