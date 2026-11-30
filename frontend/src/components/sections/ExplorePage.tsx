@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Atom, Award, BookOpen, BrainCircuit, CalendarDays, ChartNoAxesCombined, ClipboardCheck, FlaskConical, Layers3, ArrowLeft } from "lucide-react";
+import { Atom, Award, BrainCircuit, CalendarDays, ChartNoAxesCombined, ClipboardCheck, FlaskConical, Layers3, ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 
 const tools = [
