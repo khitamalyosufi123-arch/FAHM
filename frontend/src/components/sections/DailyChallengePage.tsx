@@ -48,9 +48,9 @@ export function DailyChallengePage() {
   const [level, setLevel] = useState<Level>("متوسط");
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [writtenAnswer, setWrittenAnswer] = useState("");
   const question = useMemo(() => bank[level][dayIndex() % bank[level].length], [level]);
   const isCorrect = question.expectedText ? question.expectedText.every(term => writtenAnswer.trim().toLowerCase().includes(term.toLowerCase())) : answer === question.answer;
-  const [writtenAnswer, setWrittenAnswer] = useState("");
   const reset = (next: Level) => { setLevel(next); setAnswer(null); setWrittenAnswer(""); setChecked(false); };
   return <>
     <PageHeader eyebrow="تحدٍّ يتجدد كل يوم" title="تحدي فَهْم اليومي" subtitle="Daily Chemistry Challenge" description="اختبر فهمك بسؤال يومي في الكيمياء، واختر المستوى الذي يناسبك ثم اقرأ تفسير الإجابة." icon={CalendarDays} />
