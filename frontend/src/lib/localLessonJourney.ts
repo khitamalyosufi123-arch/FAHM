@@ -13,6 +13,7 @@ export type LessonJourneyState = {
   quizIndex: number;
   quizScore: number;
   quizTotal: number;
+  activityAnswers: Record<number, number>;
   badgeAwardedAt: string | null;
 };
 
@@ -26,6 +27,7 @@ const emptyState = (lessonId: number, lessonTitle: string): LessonJourneyState =
   quizIndex: 0,
   quizScore: 0,
   quizTotal: 0,
+  activityAnswers: {},
   badgeAwardedAt: null,
 });
 
