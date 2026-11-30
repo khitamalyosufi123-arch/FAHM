@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Layers3, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 
 const cards = [
  {topic:"بنية الذرة",q:"ما العدد الذري للعنصر؟",a:"هو عدد البروتونات في نواة الذرة، ويساوي عدد الإلكترونات في الذرة المتعادلة."},
@@ -24,7 +25,7 @@ export function FlashcardsPage(){
  const move=(step:number)=>{setIndex(i=>(i+step+filtered.length)%filtered.length);setFlipped(false)};
  const current=filtered[index];
  return <>
- <PageHeader eyebrow="مراجعة تفاعلية" title="بطاقات المراجعة" subtitle="Chemistry Flashcards" description="اختبر تذكرك للمفاهيم؛ اقرأ السؤال، ثم اقلب البطاقة لتظهر الإجابة والتفسير." icon={Layers3}/>
+ <PageHeader eyebrow="مراجعة تفاعلية" title="بطاقات المراجعة" subtitle="Chemistry Flashcards" description="اختبر تذكرك للمفاهيم؛ اقرأ السؤال، ثم اقلب البطاقة لتظهر الإجابة والتفسير." icon={Layers3} actions={<BackHomeLink />}/>
  <section className="container-page py-8 md:py-12">
   <div className="flex flex-wrap gap-2">{topics.map(t=><button key={t} onClick={()=>changeTopic(t)} className={`rounded-full px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${topic===t?"bg-primary text-primary-foreground":"border border-border bg-card hover:bg-secondary"}`}>{t}</button>)}</div>
   <div className="mx-auto mt-7 max-w-2xl">
