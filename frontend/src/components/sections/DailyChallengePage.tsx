@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
+import { recordLocalCorrectAnswer } from "@/lib/localAchievements";
 
 type Level = "سهل" | "متوسط" | "متقدم";
 type Question = { topic: string; prompt: string; options: string[]; answer: number; explanation: string };
@@ -64,7 +65,7 @@ export function DailyChallengePage() {
             <span className="me-2 text-primary">{["أ", "ب", "ج", "د"][index]}.</span>{option}
           </button>)}
         </div>
-        {!checked ? <Button className="mt-6 w-full sm:w-auto" disabled={answer === null} onClick={() => setChecked(true)}>تحقق من إجابتي</Button> : <div className="mt-6 rounded-xl border border-border bg-secondary/50 p-5">
+        {!checked ? <Button className="mt-6 w-full sm:w-auto" disabled={answer === null} onClick={() => { setChecked(true); if (answer === question.answer) recordLocalCorrectAnswer("daily"); }}>تحقق من إجابتي</Button> : <div className="mt-6 rounded-xl border border-border bg-secondary/50 p-5">
           <p className="flex items-center gap-2 font-extrabold">{answer === question.answer ? <CheckCircle2 className="size-5 text-green-600" /> : <span className="text-destructive">✦</span>}{answer === question.answer ? "إجابة صحيحة، أحسنت!" : "ليست الإجابة الصحيحة هذه المرة"}</p>
           <p className="mt-2 text-sm leading-7">{question.explanation}</p>
           <Button variant="outline" className="mt-4" onClick={() => { setAnswer(null); setChecked(false); }}><RotateCcw className="size-4" /> إعادة المحاولة</Button>
