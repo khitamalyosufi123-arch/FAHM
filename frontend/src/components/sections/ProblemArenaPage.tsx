@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BrainCircuit, CheckCircle2, RotateCcw } from "lucide-react";
+import { BrainCircuit, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { recordLocalCorrectAnswer } from "@/lib/localAchievements";
