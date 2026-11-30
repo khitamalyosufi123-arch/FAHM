@@ -49,7 +49,7 @@ export function LearningHubPage() {
             الأوسمة والإنجازات
           </button>
         </div>
-        <div id="learning-tabpanel" role="tabpanel" aria-labelledby="learning-progress-tab" className="mt-2">
+        <div id="learning-tabpanel" role="tabpanel" aria-labelledby={activeTab === "progress" ? "learning-progress-tab" : "learning-achievements-tab"} className="mt-2">
           {activeTab === "progress" ? <ProgressPage embedded /> : <AchievementsPage embedded />}
         </div>
       </section>
