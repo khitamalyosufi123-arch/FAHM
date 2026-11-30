@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LearningStartRouteImport } from './routes/learning-start'
 import { Route as BasicsRouteImport } from './routes/basics'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -24,6 +25,11 @@ import { Route as LibraryCategoryIdRouteImport } from './routes/library_.$catego
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearningStartRoute = LearningStartRouteImport.update({
+  id: '/learning-start',
+  path: '/learning-start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsRoute = BasicsRouteImport.update({
@@ -78,6 +84,7 @@ const LibraryCategoryIdRoute = LibraryCategoryIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/learning-start': typeof LearningStartRoute
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
   '/lab': typeof LabRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/library/$categoryId': typeof LibraryCategoryIdRoute
 }
 export interface FileRoutesByTo {
+  '/learning-start': typeof LearningStartRoute
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
   '/lab': typeof LabRoute
@@ -104,6 +112,7 @@ export interface FileRoutesByTo {
   '/library/$categoryId': typeof LibraryCategoryIdRoute
 }
 export interface FileRoutesById {
+  '/learning-start': typeof LearningStartRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
@@ -120,6 +129,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/learning-start'
     | '/'
     | '/basics'
     | '/lab'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/library/$categoryId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/learning-start'
     | '/'
     | '/basics'
     | '/lab'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
     | '/library/$categoryId'
   id:
     | '__root__'
+    | '/learning-start'
     | '/'
     | '/basics'
     | '/lab'
@@ -161,6 +173,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LearningStartRoute: typeof LearningStartRoute
   BasicsRoute: typeof BasicsRoute
   LabRoute: typeof LabRoute
   LibraryRoute: typeof LibraryRoute
@@ -175,6 +188,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/learning-start': {
+      id: '/learning-start'
+      path: '/learning-start'
+      fullPath: '/learning-start'
+      preLoaderRoute: typeof LearningStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -257,6 +277,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LearningStartRoute: LearningStartRoute,
   BasicsRoute: BasicsRoute,
   LabRoute: LabRoute,
   LibraryRoute: LibraryRoute,
