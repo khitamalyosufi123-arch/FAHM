@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { sections } from "@/data/sections";
 
-const footerPaths = ["/basics", "/olympiad-topics", "/assistant", "/progress", "/explore"];
+const footerPaths = ["/basics", "/olympiad-topics", "/assistant", "/explore"];
 
 import { Logo } from "./Logo";
 
