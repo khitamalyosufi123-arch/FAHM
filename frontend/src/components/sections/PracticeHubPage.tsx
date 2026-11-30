@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrainCircuit, ClipboardCheck } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { ProblemArenaPage } from "@/components/sections/ProblemArenaPage";
 import { TestsPage } from "@/components/sections/TestsPage";
 
@@ -17,6 +18,7 @@ export function PracticeHubPage() {
         subtitle="Practice & Tests"
         description="تدرّب على المسائل الكيميائية، أو انتقل إلى اختبارات الدروس لقياس فهمك."
         icon={BrainCircuit}
+        actions={<BackHomeLink />}
       />
       <section className="container-page pt-6 md:pt-8">
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-secondary/50 p-1.5" role="tablist" aria-label="أقسام التدريب">
