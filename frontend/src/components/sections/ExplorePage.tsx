@@ -19,7 +19,7 @@ import {
 import { PageHeader } from "@/components/common/PageHeader";
 
 const tools = [
-  { to: "/lab", title: "المختبر التفاعلي", note: "استكشف نماذج الكيمياء الأساسية وجزيء الإيثين بالتفاعل المباشر.", icon: FlaskConical, tag: "تجربة تفاعلية" },
+  { to: "/lab", title: "المختبر التفاعلي", note: "استكشف النماذج التعليمية والجدول الدوري الكامل وجزيء الإيثين بالتفاعل المباشر.", icon: FlaskConical, tag: "تجربة تفاعلية" },
   { to: "/periodic-table", title: "الجدول الدوري التفاعلي", note: "استكشف العناصر الـ118 وخصائصها واستخداماتها.", icon: TableProperties, tag: "استكشاف العناصر" },
   { to: "/what-if-element", title: "ماذا لو اختفى هذا العنصر؟", note: "حلّل أثر غياب عنصر كيميائي على الإنسان والطبيعة والتقنية بمساعدة فَهْم الذكي.", icon: HelpCircle, tag: "تفكير علمي" },
   { to: "/daily-challenge", title: "تحدي فَهْم اليوم", note: "اخض تحديًا كيميائيًا متجددًا بمستويات وأسئلة وتفسير فوري.", icon: CalendarDays, tag: "تحدٍ يومي" },
