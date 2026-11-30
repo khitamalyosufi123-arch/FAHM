@@ -27,15 +27,15 @@ const bank:Record<Level,Q[]> = {
  ]
 };
 const levels:Level[]=["سهل","متوسط","متقدم"];
-export function ProblemArenaPage(){
+export function ProblemArenaPage({ embedded = false }: { embedded?: boolean } = {}){
  const [level,setLevel]=useState<Level>("متوسط");const [index,setIndex]=useState(0);const [answer,setAnswer]=useState<number|null>(null);const [revealed,setRevealed]=useState(false);const [score,setScore]=useState(0);
  const question=useMemo(()=>bank[level][index%bank[level].length],[level,index]);
  const chooseLevel=(v:Level)=>{setLevel(v);setIndex(0);setAnswer(null);setRevealed(false);setScore(0)};
  const check=()=>{if(answer===null||revealed)return;setRevealed(true);if(answer===question.a){setScore(s=>s+1);recordLocalCorrectAnswer("problem");}};
  const next=()=>{setIndex(i=>(i+1)%bank[level].length);setAnswer(null);setRevealed(false)};
  return <>
- <PageHeader eyebrow="تدريب على التفكير والتحليل" title="ساحة حل المسائل" subtitle="Problem Solving Arena" description="حل مسائل كيميائية متدرجة، ثم قارن إجابتك بالحل المفسر لتفهم طريقة التفكير." icon={BrainCircuit}/>
- <section className="container-page py-8 md:py-12">
+ {!embedded && <PageHeader eyebrow="تدريب على التفكير والتحليل" title="ساحة حل المسائل" subtitle="Problem Solving Arena" description="حل مسائل كيميائية متدرجة، ثم قارن إجابتك بالحل المفسر لتفهم طريقة التفكير." icon={BrainCircuit}/>} 
+ <section className={embedded ? "container-page py-4 md:py-6" : "container-page py-8 md:py-12"}>
   <div className="flex flex-wrap gap-2">{levels.map(l=><button key={l} onClick={()=>chooseLevel(l)} className={`rounded-full px-4 py-2 text-sm font-bold ${level===l?"bg-primary text-primary-foreground":"border border-border bg-card"}`}>{l}</button>)}</div>
   <article className="mx-auto mt-6 max-w-3xl rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8">
    <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>{question.topic}</span><span>السؤال {index+1} · نقاطك {score}</span></div>
