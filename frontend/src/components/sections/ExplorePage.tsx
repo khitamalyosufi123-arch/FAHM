@@ -5,8 +5,6 @@ import {
   Award,
   BrainCircuit,
   BookOpen,
-  ChartNoAxesCombined,
-  ClipboardCheck,
   FlaskConical,
   Layers3,
   ArrowLeft,
@@ -20,11 +18,9 @@ import { PageHeader } from "@/components/common/PageHeader";
 
 const tools = [
   { to: "/lab", title: "المختبر ثلاثي الأبعاد", note: "شاهد نموذج الإيثين وتعرّف إلى ذراته وروابطه.", icon: FlaskConical, tag: "تجربة تفاعلية" },
-  { to: "/achievements", title: "إنجازاتي وأوسمتي", note: "تابع ما حققته واجمع أوسمة التعلم.", icon: Award, tag: "إنجازاتك" },
+  { to: "/learning-hub", title: "تقدمي وإنجازاتي", note: "تابع الدروس المكتملة ونسبة تقدمك والأوسمة التي حصلت عليها.", icon: Award, tag: "رحلتك التعليمية" },
   { to: "/flashcards", title: "بطاقات المراجعة", note: "راجع المفاهيم والمصطلحات بطريقة تفاعلية.", icon: Layers3, tag: "مراجعة سريعة" },
-  { to: "/problem-arena", title: "ساحة حل المسائل", note: "تدرّب على مسائل كيميائية متدرجة مع تفسير الحل.", icon: BrainCircuit, tag: "تدريب وتحليل" },
-  { to: "/tests", title: "الاختبارات", note: "اختبارات الدروس وتقييم فهمك للمحتوى.", icon: ClipboardCheck, tag: "قياس الفهم" },
-  { to: "/progress", title: "مستوى التقدم", note: "اعرف الدروس التي أكملتها ونسبة إنجازك.", icon: ChartNoAxesCombined, tag: "رحلتك التعليمية" },
+  { to: "/practice-hub", title: "التدريب والاختبارات", note: "انتقل بين حل المسائل واختبارات الدروس من مساحة واحدة.", icon: BrainCircuit, tag: "تدريب وقياس" },
 ] as const;
 
 const milestones = [
