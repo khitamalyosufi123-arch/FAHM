@@ -238,7 +238,6 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                     <CheckCircle2 className="size-5" />
                     لقد أكملت هذا الدرس بنجاح.
                   </div>
-                  </>
                   <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
                     <p className="text-sm font-extrabold text-primary">رحلتك التالية</p>
                     <p className="mt-1 text-sm text-muted-foreground">لا تتوقف عند قراءة الدرس. انتقل بالترتيب من التجربة إلى التقييم ثم التطبيق.</p>
@@ -255,6 +254,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                     </div>
                     <p className="mt-3 text-xs leading-6 text-muted-foreground">ملاحظة: المختبر المتاح حاليًا يحتوي على نموذج الإيثين؛ ربط تجربة تفاعلية مستقلة بكل درس ما زال يحتاج إلى إعداد أنشطة الدروس.</p>
                   </div>
+                  </>
                 ) : (
                   <>
                     <p className="mt-2 text-sm text-muted-foreground">يمكنك الآن تسجيل إكمال الدرس.</p>
