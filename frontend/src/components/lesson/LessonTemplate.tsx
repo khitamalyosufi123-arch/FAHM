@@ -242,7 +242,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                       <iframe src={displayPages[currentPage].media_url!} title={displayPages[currentPage].title || "فيديو الدرس"} className="block aspect-video max-h-[220px] w-full md:max-h-none" allowFullScreen />
                     </div>
                   ) : displayPages[currentPage]?.content ? (
-                    <MarkdownContent content={displayPages[currentPage].content!} />
+                    <MarkdownContent content={displayPages[currentPage].content!} lessonTitle={lesson.title} />
                   ) : "media_url" in displayPages[currentPage] && displayPages[currentPage].media_url ? (
                     <a className="font-bold text-primary underline" href={displayPages[currentPage].media_url!} target="_blank" rel="noreferrer">فتح المادة التعليمية</a>
                   ) : (
@@ -250,7 +250,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                   )}
                 </>
               ) : lesson.content ? (
-                <MarkdownContent content={lesson.content} />
+                <MarkdownContent content={lesson.content} lessonTitle={lesson.title} />
               ) : (
                 <p className="py-12 text-center text-muted-foreground">لا يوجد محتوى متاح لهذا الدرس حاليًا.</p>
               )}
