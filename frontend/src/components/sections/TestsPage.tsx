@@ -67,7 +67,7 @@ const API_BASE_URL =
 
 
 
-export function TestsPage() {
+export function TestsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const section = getSection("/tests");
 
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
@@ -355,16 +355,18 @@ setSaveError(null);
 
   return (
     <>
-      <PageHeader
-        eyebrow="قسم التقييم"
-        title={section.titleAr}
-        subtitle={section.titleEn}
-        description={section.summary}
-        icon={section.icon}
-        actions={<BackHomeLink />}
-      />
+      {!embedded && (
+        <PageHeader
+          eyebrow="قسم التقييم"
+          title={section.titleAr}
+          subtitle={section.titleEn}
+          description={section.summary}
+          icon={section.icon}
+          actions={<BackHomeLink />}
+        />
+      )}
 
-      <section className="container-page py-10 md:py-14">
+      <section className={embedded ? "container-page py-4 md:py-6" : "container-page py-10 md:py-14"}>
         <h2 className="title-rule text-2xl font-bold">أنواع الاختبارات</h2>
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
