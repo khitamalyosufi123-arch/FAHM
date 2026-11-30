@@ -60,17 +60,18 @@ export function SectionPage({ path }: { path: SectionPath }) {
           `/api/units?section=${encodeURIComponent(sectionName)}`
         );
 
+        const orderedUnits = [...fetchedUnits].sort((a, b) => a.sort_order - b.sort_order);
         const lessonLists = await Promise.all(
-          fetchedUnits.map(async (unit) => {
+          orderedUnits.map(async (unit) => {
             const lessons = await apiFetch<LessonItem[]>(
               `/api/units/${unit.id}/lessons`
             );
-            return [unit.id, lessons] as const;
+            return [unit.id, [...lessons].sort((a, b) => a.sort_order - b.sort_order)] as const;
           })
         );
 
         if (!cancelled) {
-          setUnits(fetchedUnits);
+          setUnits(orderedUnits);
           setLessonsByUnit(Object.fromEntries(lessonLists));
         }
       } catch {
