@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { sections } from "@/data/sections";
 export const Route=createFileRoute("/")({head:()=>({meta:[{title:"فَهْم | FAHM — منصة تعليم الكيمياء والأولمبياد"},{name:"description",content:"منصة تعليمية متخصصة في تعليم الكيمياء والاستعداد لأولمبيادات الكيمياء."},{property:"og:title",content:"فَهْم | FAHM"},{property:"og:description",content:"منصة فَهْم لتعليم الكيمياء والاستعداد للأولمبياد."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:HomePage});
 function HomePage(){
- const mainPaths=["/basics","/olympiad-topics","/assistant","/progress","/explore"];
+ const mainPaths=["/basics","/olympiad-topics","/assistant","/explore"];
  const mainSections=sections.filter(s=>mainPaths.includes(s.to));
  return <>
  <section className="relative overflow-hidden bg-hero"><div className="container-page grid items-center gap-8 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr]">
