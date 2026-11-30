@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Atom, BrainCircuit, LoaderCircle, Sparkles, AlertCircle } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { Button } from "@/components/ui/button";
 import { elements } from "@/data/periodicTable";
 import { getElementFacts } from "@/data/elementFacts";
@@ -40,7 +41,7 @@ export function WhatIfElementPage(){
   }finally{setLoading(false);}
  }
  return <>
-  <PageHeader eyebrow="أداة تفكير علمي افتراضي" title="ماذا لو اختفى هذا العنصر؟" subtitle="What if this element disappeared?" description="اختر عنصرًا كيميائيًا، ثم استكشف كيف يمكن أن تتغير الحياة والبيئة والصناعة لو اختفى. يميز التحليل بين الحقائق العلمية والسيناريو الافتراضي." icon={BrainCircuit}/>
+  <PageHeader eyebrow="أداة تفكير علمي افتراضي" title="ماذا لو اختفى هذا العنصر؟" subtitle="What if this element disappeared?" description="اختر عنصرًا كيميائيًا، ثم استكشف كيف يمكن أن تتغير الحياة والبيئة والصناعة لو اختفى. يميز التحليل بين الحقائق العلمية والسيناريو الافتراضي." icon={BrainCircuit} actions={<BackHomeLink />} />
   <section className="container-page py-8 md:py-12">
    <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
     <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Atom className="size-6"/></span><div><h2 className="font-extrabold">اختر العنصر الذي تريد استكشافه</h2><p className="text-xs text-muted-foreground">جميع العناصر الكيميائية الـ118 متاحة</p></div></div>
