@@ -8,6 +8,7 @@ import {
   PlayCircle,
   Target,
   CheckCircle2,
+  MessageCircleQuestion,
 } from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
@@ -95,6 +96,10 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const [currentPage, setCurrentPage] = useState(0);
   const legacyPages = useMemo(() => splitLessonIntoPages(lesson.content), [lesson.content]);
   const displayPages = lessonContents.length > 0 ? lessonContents : legacyPages;
+  const currentPageData = displayPages[currentPage];
+  const currentPageText = currentPageData?.content ?? (displayPages.length === 0 ? lesson.content ?? "" : "");
+  const currentPageTitle = currentPageData?.title ?? lesson.title;
+  const assistantQuestion = "أدرس درس \"" + lesson.title + "\"، وتحديدًا صفحة \"" + currentPageTitle + "\". اشرح لي محتوى هذه الصفحة بوضوح وتدرج، وساعدني على فهم الأفكار وحل الأنشطة دون إعطائي الإجابة مباشرة.\n\n" + currentPageText;
   const [progressLoading, setProgressLoading] = useState(true);
   const [savingProgress, setSavingProgress] = useState(false);
   const [progressError, setProgressError] = useState("");
@@ -253,6 +258,15 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                 <MarkdownContent content={lesson.content} lessonTitle={lesson.title} />
               ) : (
                 <p className="py-12 text-center text-muted-foreground">لا يوجد محتوى متاح لهذا الدرس حاليًا.</p>
+              )}
+              {currentPageText.trim() && (
+                <a
+                  href={`/assistant?question=${encodeURIComponent(assistantQuestion)}`}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary/10"
+                >
+                  <MessageCircleQuestion className="size-5" />
+                  اسأل فَهْم عن محتوى هذه الصفحة
+                </a>
               )}
             </div>
 
