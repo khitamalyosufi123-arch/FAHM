@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Atom, Search, X, ZoomIn, ZoomOut, RotateCcw, FlaskConical, Factory, Lightbulb } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { elements, type Element, type ElementCategory } from "@/data/periodicTable";
 import { getElementFacts } from "@/data/elementFacts";
 import { recordLocalElementExplored } from "@/lib/localAchievements";
@@ -37,7 +38,7 @@ export function PeriodicTablePage({ embedded = false }: { embedded?: boolean }){
  const choose=(e:Element)=>{setSelected(e);recordLocalElementExplored(e.n)};
  const facts=selected?getElementFacts(selected):null;
  return <>
-  {!embedded && <PageHeader eyebrow="مرجع كيميائي تفاعلي" title="الجدول الدوري للعناصر" subtitle="118 Elements · Interactive Periodic Table" description="استكشف عائلات العناصر، وابحث بالاسم أو الرمز أو العدد الذري. اختر أي عنصر لعرض خصائصه واستخداماته في الحياة والصناعة والتقنية." icon={Atom}/>}
+  {!embedded && <PageHeader eyebrow="مرجع كيميائي تفاعلي" title="الجدول الدوري للعناصر" subtitle="118 Elements · Interactive Periodic Table" description="استكشف عائلات العناصر، وابحث بالاسم أو الرمز أو العدد الذري. اختر أي عنصر لعرض خصائصه واستخداماته في الحياة والصناعة والتقنية." icon={Atom} actions={<BackHomeLink />} />}
   <section className={embedded ? "container-page py-4 md:py-6" : "container-page py-7 md:py-12"}>
    {embedded && <div className="mb-4"><p className="text-xs font-bold text-primary">مرجع تفاعلي داخل المختبر</p><h2 className="text-2xl font-extrabold">الجدول الدوري الكامل</h2><p className="mt-1 text-sm text-muted-foreground">جميع العناصر الـ118 وخصائصها واستخداماتها.</p></div>}
    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_16rem]">
