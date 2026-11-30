@@ -13,11 +13,16 @@ import {
   Scale,
   TableProperties,
   Microscope,
+  CalendarDays,
+  HelpCircle,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 
 const tools = [
-  { to: "/lab", title: "المختبر ثلاثي الأبعاد", note: "شاهد نموذج الإيثين وتعرّف إلى ذراته وروابطه.", icon: FlaskConical, tag: "تجربة تفاعلية" },
+  { to: "/lab", title: "المختبر التفاعلي", note: "استكشف نماذج الكيمياء الأساسية وجزيء الإيثين بالتفاعل المباشر.", icon: FlaskConical, tag: "تجربة تفاعلية" },
+  { to: "/periodic-table", title: "الجدول الدوري التفاعلي", note: "استكشف العناصر الـ118 وخصائصها واستخداماتها.", icon: TableProperties, tag: "استكشاف العناصر" },
+  { to: "/what-if-element", title: "ماذا لو اختفى هذا العنصر؟", note: "حلّل أثر غياب عنصر كيميائي على الإنسان والطبيعة والتقنية بمساعدة فَهْم الذكي.", icon: HelpCircle, tag: "تفكير علمي" },
+  { to: "/daily-challenge", title: "تحدي فَهْم اليوم", note: "اخض تحديًا كيميائيًا متجددًا بمستويات وأسئلة وتفسير فوري.", icon: CalendarDays, tag: "تحدٍ يومي" },
   { to: "/learning-hub", title: "تقدمي وإنجازاتي", note: "تابع الدروس المكتملة ونسبة تقدمك والأوسمة التي حصلت عليها.", icon: Award, tag: "رحلتك التعليمية" },
   { to: "/flashcards", title: "بطاقات المراجعة", note: "راجع المفاهيم والمصطلحات بطريقة تفاعلية.", icon: Layers3, tag: "مراجعة سريعة" },
   { to: "/practice-hub", title: "التدريب والاختبارات", note: "انتقل بين حل المسائل واختبارات الدروس من مساحة واحدة.", icon: BrainCircuit, tag: "تدريب وقياس" },
