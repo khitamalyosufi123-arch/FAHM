@@ -49,7 +49,7 @@ export function PracticeHubPage() {
             اختبارات الدروس
           </button>
         </div>
-        <div id="practice-tabpanel" role="tabpanel" aria-labelledby="practice-problems-tab" className="mt-2">
+        <div id="practice-tabpanel" role="tabpanel" aria-labelledby={activeTab === "problems" ? "practice-problems-tab" : "practice-tests-tab"} className="mt-2">
           {activeTab === "problems" ? <ProblemArenaPage embedded /> : <TestsPage embedded />}
         </div>
       </section>
