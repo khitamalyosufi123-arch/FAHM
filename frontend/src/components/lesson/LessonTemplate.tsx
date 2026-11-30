@@ -7,11 +7,7 @@ import {
   BookOpenText,
   PlayCircle,
   Target,
-  CheckCircle2,
   MessageCircleQuestion,
-  FlaskConical,
-  ClipboardCheck,
-  BrainCircuit,
 } from "lucide-react";
 
 import { BackHomeLink } from "@/components/common/BackHomeLink";
@@ -20,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { MarkdownContent } from "@/components/lesson/MarkdownContent";
 
-import { completeLessonLocally, isLessonCompleted } from "@/lib/localProgress";
+import { LessonJourney } from "@/components/lesson/LessonJourney";
 import type { Lesson } from "@/routes/lessons.$lessonId";
 
 type LessonContent = {
@@ -87,7 +83,6 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
       ? [lesson.objectives]
       : [];
 
-  const [isCompleted, setIsCompleted] = useState(false);
   const [lessonContents, setLessonContents] = useState<LessonContent[]>([]);
   const [contentsLoading, setContentsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
@@ -97,12 +92,6 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const currentPageText = currentPageData?.content ?? (displayPages.length === 0 ? lesson.content ?? "" : "");
   const currentPageTitle = currentPageData?.title ?? lesson.title;
   const assistantQuestion = "أدرس درس \"" + lesson.title + "\"، وتحديدًا صفحة \"" + currentPageTitle + "\". اشرح لي محتوى هذه الصفحة بوضوح وتدرج، وساعدني على فهم الأفكار وحل الأنشطة دون إعطائي الإجابة مباشرة.\n\n" + currentPageText;
-  const [progressError, setProgressError] = useState("");
-
-  useEffect(() => {
-    setIsCompleted(isLessonCompleted(lesson.id));
-    setProgressError("");
-  }, [lesson.id]);
 
   useEffect(() => {
     let active = true;
@@ -114,17 +103,6 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
       .finally(() => { if (active) setContentsLoading(false); });
     return () => { active = false; };
   }, [lesson.id]);
-
-  const handleCompleteLesson = () => {
-    try {
-      setProgressError("");
-      completeLessonLocally(lesson.id);
-      setIsCompleted(true);
-    } catch (error) {
-      console.error("Error saving local lesson progress:", error);
-      setProgressError("تعذر حفظ التقدم على هذا الجهاز.");
-    }
-  };
 
   return (
     <>
@@ -229,44 +207,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               )}
             </div>
 
-            {!contentsLoading && displayPages.length > 0 && currentPage === displayPages.length - 1 && (
-              <div className="mt-8 rounded-xl border border-border bg-secondary/40 p-5">
-                <h3 className="text-lg font-bold">أكملت صفحات الدرس؟</h3>
-                {isCompleted ? (
-                  <>
-                  <div className="mt-3 flex items-center gap-2 font-medium text-green-600">
-                    <CheckCircle2 className="size-5" />
-                    لقد أكملت هذا الدرس بنجاح.
-                  </div>
-                  <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
-                    <p className="text-sm font-extrabold text-primary">رحلتك التالية</p>
-                    <p className="mt-1 text-sm text-muted-foreground">لا تتوقف عند قراءة الدرس. انتقل بالترتيب من التجربة إلى التقييم ثم التطبيق.</p>
-                    <div className="mt-4 grid gap-3">
-                      <Link to="/lab" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
-                        <span className="flex items-center gap-2"><FlaskConical className="size-5 text-primary"/> 1. المختبر التفاعلي</span><ArrowLeft className="size-4 text-primary"/>
-                      </Link>
-                      <Link to="/practice-hub" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
-                        <span className="flex items-center gap-2"><ClipboardCheck className="size-5 text-primary"/> 2. اختبارات الدروس</span><ArrowLeft className="size-4 text-primary"/>
-                      </Link>
-                      <Link to="/problem-arena" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 font-semibold transition hover:border-primary/40">
-                        <span className="flex items-center gap-2"><BrainCircuit className="size-5 text-primary"/> 3. حل المسائل</span><ArrowLeft className="size-4 text-primary"/>
-                      </Link>
-                    </div>
-                    <p className="mt-3 text-xs leading-6 text-muted-foreground">ملاحظة: المختبر المتاح حاليًا يحتوي على نموذج الإيثين؛ ربط تجربة تفاعلية مستقلة بكل درس ما زال يحتاج إلى إعداد أنشطة الدروس.</p>
-                  </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="mt-2 text-sm text-muted-foreground">يمكنك الآن تسجيل إكمال الدرس.</p>
-                    <Button variant="gold" size="xl" className="mt-4" onClick={handleCompleteLesson}>
-                      إكمال الدرس
-                      <CheckCircle2 />
-                    </Button>
-                  </>
-                )}
-                {progressError && <p className="mt-3 text-sm text-destructive">{progressError}</p>}
-              </div>
-            )}
+            {!contentsLoading && currentPage === displayPages.length - 1 && <LessonJourney lessonId={lesson.id} lessonTitle={lesson.title} />}
 
             {!contentsLoading && displayPages.length > 1 && (
               <div className="mt-8 flex min-w-0 items-center justify-between gap-2 border-t border-border pt-5">
