@@ -15,6 +15,8 @@ import { Route as LabRouteImport } from './routes/lab'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as OlympiadTopicsRouteImport } from './routes/olympiad-topics'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as LearningHubRouteImport } from './routes/learning-hub'
+import { Route as PracticeHubRouteImport } from './routes/practice-hub'
 import { Route as TestsRouteImport } from './routes/tests'
 import { Route as LessonsLessonIdRouteImport } from './routes/lessons.$lessonId'
 import { Route as LibraryCategoryIdRouteImport } from './routes/library_.$categoryId'
@@ -49,6 +51,16 @@ const ProgressRoute = ProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearningHubRoute = LearningHubRouteImport.update({
+  id: '/learning-hub',
+  path: '/learning-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeHubRoute = PracticeHubRouteImport.update({
+  id: '/practice-hub',
+  path: '/practice-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TestsRoute = TestsRouteImport.update({
   id: '/tests',
   path: '/tests',
@@ -72,6 +84,10 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/olympiad-topics': typeof OlympiadTopicsRoute
   '/progress': typeof ProgressRoute
+  '/learning-hub': typeof LearningHubRoute
+  '/practice-hub': typeof PracticeHubRoute
+  '/learning-hub': typeof LearningHubRoute
+  '/practice-hub': typeof PracticeHubRoute
   '/tests': typeof TestsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/library/$categoryId': typeof LibraryCategoryIdRoute
@@ -83,6 +99,8 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/olympiad-topics': typeof OlympiadTopicsRoute
   '/progress': typeof ProgressRoute
+  '/learning-hub': typeof LearningHubRoute
+  '/practice-hub': typeof PracticeHubRoute
   '/tests': typeof TestsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/library/$categoryId': typeof LibraryCategoryIdRoute
@@ -108,6 +126,8 @@ export interface FileRouteTypes {
     | '/library'
     | '/olympiad-topics'
     | '/progress'
+    | '/learning-hub'
+    | '/practice-hub'
     | '/tests'
     | '/lessons/$lessonId'
     | '/library/$categoryId'
@@ -142,6 +162,8 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   OlympiadTopicsRoute: typeof OlympiadTopicsRoute
   ProgressRoute: typeof ProgressRoute
+  LearningHubRoute: typeof LearningHubRoute
+  PracticeHubRoute: typeof PracticeHubRoute
   TestsRoute: typeof TestsRoute
   LessonsLessonIdRoute: typeof LessonsLessonIdRoute
   LibraryCategoryIdRoute: typeof LibraryCategoryIdRoute
@@ -191,6 +213,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learning-hub': {
+      id: '/learning-hub'
+      path: '/learning-hub'
+      fullPath: '/learning-hub'
+      preLoaderRoute: typeof LearningHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice-hub': {
+      id: '/practice-hub'
+      path: '/practice-hub'
+      fullPath: '/practice-hub'
+      preLoaderRoute: typeof PracticeHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tests': {
       id: '/tests'
       path: '/tests'
@@ -222,6 +258,8 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   OlympiadTopicsRoute: OlympiadTopicsRoute,
   ProgressRoute: ProgressRoute,
+  LearningHubRoute: LearningHubRoute,
+  PracticeHubRoute: PracticeHubRoute,
   TestsRoute: TestsRoute,
   LessonsLessonIdRoute: LessonsLessonIdRoute,
   LibraryCategoryIdRoute: LibraryCategoryIdRoute,
