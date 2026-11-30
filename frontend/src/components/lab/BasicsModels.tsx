@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Atom, Beaker, CheckCircle2, RotateCcw, Table2 } from "lucide-react";
 
 const examples = [
@@ -29,7 +29,7 @@ const elements = [
   { n: 18, s: "Ar", name: "الأرجون", group: "غاز نبيل", mass: "39.948" },
 ];
 
-function Card({ icon: Icon, title, subtitle, children }: { icon: typeof Atom; title: string; subtitle: string; children: React.ReactNode }) {
+function Card({ icon: Icon, title, subtitle, children }: { icon: typeof Atom; title: string; subtitle: string; children: ReactNode }) {
   return <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-6">
     <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary"><Icon className="size-5"/></span><div><h2 className="font-extrabold">{title}</h2><p className="text-xs text-muted-foreground">{subtitle}</p></div></div>
     {children}
