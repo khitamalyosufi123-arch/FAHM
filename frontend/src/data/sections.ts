@@ -5,6 +5,8 @@ import {
   Trophy,
   Bot,
   ChartNoAxesCombined,
+  CalendarDays,
+  Atom,
   type LucideIcon,
 } from "lucide-react";
 
@@ -15,7 +17,9 @@ export type SectionPath =
   | "/lab"
   | "/tests"
   | "/assistant"
-  | "/progress";
+  | "/progress"
+  | "/daily-challenge"
+  | "/periodic-table";
 
 export interface Section {
   to: SectionPath;
@@ -60,6 +64,20 @@ export const sections: readonly Section[] = [
     titleEn: "AI Assistant",
     summary: "مساحة تعليمية لطرح الأسئلة واستكشاف مفاهيم الكيمياء بطريقة مبسطة.",
     icon: Bot,
+  },
+  {
+    to: "/daily-challenge",
+    titleAr: "تحدي فَهْم اليومي",
+    titleEn: "Daily Challenge",
+    summary: "سؤال كيميائي يومي بمستويات صعوبة مختلفة مع تفسير فوري للإجابة.",
+    icon: CalendarDays,
+  },
+  {
+    to: "/periodic-table",
+    titleAr: "الجدول الدوري التفاعلي",
+    titleEn: "Interactive Periodic Table",
+    summary: "استكشف العناصر الكيميائية وابحث عنها واعرف خصائصها الأساسية.",
+    icon: Atom,
   },
   {
     to: "/progress",
