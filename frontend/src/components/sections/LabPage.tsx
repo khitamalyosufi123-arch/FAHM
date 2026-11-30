@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { BasicsModels } from "@/components/lab/BasicsModels";
 import { ClientOnly } from "@tanstack/react-router";
 import { Atom, Box, Info, Link2 } from "lucide-react";
 
@@ -80,7 +81,9 @@ export function LabPage() {
         actions={<BackHomeLink />}
       />
 
-      <div className="container-page grid gap-6 py-10 md:py-14 xl:grid-cols-[1fr_22rem] xl:items-start">
+      <BasicsModels />
+
+      <div className="container-page grid gap-6 pb-10 md:pb-14 xl:grid-cols-[1fr_22rem] xl:items-start">
         <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
