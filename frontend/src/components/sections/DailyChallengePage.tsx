@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { Button } from "@/components/ui/button";
 import { recordLocalCorrectAnswer } from "@/lib/localAchievements";
 
@@ -53,7 +54,7 @@ export function DailyChallengePage() {
   const isCorrect = question.expectedText ? question.expectedText.every(term => writtenAnswer.trim().toLowerCase().includes(term.toLowerCase())) : answer === question.answer;
   const reset = (next: Level) => { setLevel(next); setAnswer(null); setWrittenAnswer(""); setChecked(false); };
   return <>
-    <PageHeader eyebrow="تحدٍّ يتجدد كل يوم" title="تحدي فَهْم اليومي" subtitle="Daily Chemistry Challenge" description="اختبر فهمك بسؤال يومي في الكيمياء، واختر المستوى الذي يناسبك ثم اقرأ تفسير الإجابة." icon={CalendarDays} />
+    <PageHeader eyebrow="تحدٍّ يتجدد كل يوم" title="تحدي فَهْم اليومي" subtitle="Daily Chemistry Challenge" description="اختبر فهمك بسؤال يومي في الكيمياء، واختر المستوى الذي يناسبك ثم اقرأ تفسير الإجابة." icon={CalendarDays} actions={<BackHomeLink />} />
     <section className="container-page py-10 md:py-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-sm text-muted-foreground">تحدي اليوم</p><p className="text-xl font-extrabold">{new Date().toLocaleDateString("ar-YE", { weekday: "long", day: "numeric", month: "long" })}</p></div>
