@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LearningStartRouteImport } from './routes/learning-start'
+import { Route as WhatIfElementRouteImport } from './routes/what-if-element'
 import { Route as BasicsRouteImport } from './routes/basics'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -30,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 const LearningStartRoute = LearningStartRouteImport.update({
   id: '/learning-start',
   path: '/learning-start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatIfElementRoute = WhatIfElementRouteImport.update({
+  id: '/what-if-element',
+  path: '/what-if-element',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsRoute = BasicsRouteImport.update({
@@ -85,6 +91,7 @@ const LibraryCategoryIdRoute = LibraryCategoryIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/learning-start': typeof LearningStartRoute
+  '/what-if-element': typeof WhatIfElementRoute
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
   '/lab': typeof LabRoute
@@ -130,6 +137,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/learning-start'
+    | '/what-if-element'
     | '/'
     | '/basics'
     | '/lab'
@@ -174,6 +182,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LearningStartRoute: typeof LearningStartRoute
+  WhatIfElementRoute: typeof WhatIfElementRoute
   BasicsRoute: typeof BasicsRoute
   LabRoute: typeof LabRoute
   LibraryRoute: typeof LibraryRoute
@@ -188,6 +197,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/what-if-element': {
+      id: '/what-if-element'
+      path: '/what-if-element'
+      fullPath: '/what-if-element'
+      preLoaderRoute: typeof WhatIfElementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learning-start': {
       id: '/learning-start'
       path: '/learning-start'
@@ -278,6 +294,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LearningStartRoute: LearningStartRoute,
+  WhatIfElementRoute: WhatIfElementRoute,
   BasicsRoute: BasicsRoute,
   LabRoute: LabRoute,
   LibraryRoute: LibraryRoute,
