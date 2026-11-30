@@ -86,8 +86,6 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/learning-hub': typeof LearningHubRoute
   '/practice-hub': typeof PracticeHubRoute
-  '/learning-hub': typeof LearningHubRoute
-  '/practice-hub': typeof PracticeHubRoute
   '/tests': typeof TestsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/library/$categoryId': typeof LibraryCategoryIdRoute
@@ -113,6 +111,8 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/olympiad-topics': typeof OlympiadTopicsRoute
   '/progress': typeof ProgressRoute
+  '/learning-hub': typeof LearningHubRoute
+  '/practice-hub': typeof PracticeHubRoute
   '/tests': typeof TestsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/library_/$categoryId': typeof LibraryCategoryIdRoute
@@ -139,6 +139,8 @@ export interface FileRouteTypes {
     | '/library'
     | '/olympiad-topics'
     | '/progress'
+    | '/learning-hub'
+    | '/practice-hub'
     | '/tests'
     | '/lessons/$lessonId'
     | '/library/$categoryId'
@@ -150,6 +152,8 @@ export interface FileRouteTypes {
     | '/library'
     | '/olympiad-topics'
     | '/progress'
+    | '/learning-hub'
+    | '/practice-hub'
     | '/tests'
     | '/lessons/$lessonId'
     | '/library_/$categoryId'
