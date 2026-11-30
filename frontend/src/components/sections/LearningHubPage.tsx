@@ -23,6 +23,9 @@ export function LearningHubPage() {
           <button
             type="button"
             role="tab"
+            id="learning-progress-tab"
+            aria-controls="learning-tabpanel"
+            tabIndex={activeTab === "progress" ? 0 : -1}
             aria-selected={activeTab === "progress"}
             onClick={() => setActiveTab("progress")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold transition ${activeTab === "progress" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
@@ -33,6 +36,9 @@ export function LearningHubPage() {
           <button
             type="button"
             role="tab"
+            id="learning-achievements-tab"
+            aria-controls="learning-tabpanel"
+            tabIndex={activeTab === "achievements" ? 0 : -1}
             aria-selected={activeTab === "achievements"}
             onClick={() => setActiveTab("achievements")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold transition ${activeTab === "achievements" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
@@ -41,11 +47,8 @@ export function LearningHubPage() {
             الأوسمة والإنجازات
           </button>
         </div>
-        <div role="tabpanel" className="mt-2" hidden={activeTab !== "progress"}>
-          <ProgressPage embedded />
-        </div>
-        <div role="tabpanel" className="mt-2" hidden={activeTab !== "achievements"}>
-          <AchievementsPage embedded />
+        <div id="learning-tabpanel" role="tabpanel" aria-labelledby="learning-progress-tab" className="mt-2">
+          {activeTab === "progress" ? <ProgressPage embedded /> : <AchievementsPage embedded />}
         </div>
       </section>
     </>
