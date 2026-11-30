@@ -14,14 +14,17 @@ describe("App routing", () => {
     expect(makeRouter().matchRoutes("/").at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("has exactly the six learning sections", () => {
+  it("has exactly the currently registered primary sections", () => {
     expect(sections.map((s) => s.to)).toEqual([
       "/basics",
       "/olympiad-topics",
       "/lab",
-      "/library",
       "/tests",
+      "/assistant",
+      "/daily-challenge",
+      "/periodic-table",
       "/progress",
+      "/explore",
     ]);
   });
 
