@@ -207,7 +207,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               )}
             </div>
 
-            {!contentsLoading && currentPage === displayPages.length - 1 && <LessonJourney lessonId={lesson.id} lessonTitle={lesson.title} />}
+            {!contentsLoading && (displayPages.length === 0 || currentPage === displayPages.length - 1) && <LessonJourney lessonId={lesson.id} lessonTitle={lesson.title} />}
 
             {!contentsLoading && displayPages.length > 1 && (
               <div className="mt-8 flex min-w-0 items-center justify-between gap-2 border-t border-border pt-5">
