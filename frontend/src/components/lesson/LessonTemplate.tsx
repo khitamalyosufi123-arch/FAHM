@@ -233,10 +233,12 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
               <div className="mt-8 rounded-xl border border-border bg-secondary/40 p-5">
                 <h3 className="text-lg font-bold">أكملت صفحات الدرس؟</h3>
                 {isCompleted ? (
+                  <>
                   <div className="mt-3 flex items-center gap-2 font-medium text-green-600">
                     <CheckCircle2 className="size-5" />
                     لقد أكملت هذا الدرس بنجاح.
                   </div>
+                  </>
                   <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
                     <p className="text-sm font-extrabold text-primary">رحلتك التالية</p>
                     <p className="mt-1 text-sm text-muted-foreground">لا تتوقف عند قراءة الدرس. انتقل بالترتيب من التجربة إلى التقييم ثم التطبيق.</p>
