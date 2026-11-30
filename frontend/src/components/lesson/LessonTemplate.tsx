@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { MarkdownContent } from "@/components/lesson/MarkdownContent";
 
-import { ensureAnonymousSession } from "@/lib/supabase";
+import { completeLessonLocally, isLessonCompleted } from "@/lib/localProgress";
 import type { Lesson } from "@/routes/lessons.$lessonId";
 
 type LessonContent = {
@@ -77,12 +77,6 @@ function splitLessonIntoPages(content: string | null): LessonPage[] {
   return pages.filter((page) => page.content.trim());
 }
 
-type LessonProgress = {
-  lesson_id: number;
-  is_completed: boolean;
-  completed_at: string | null;
-};
-
 export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const objectives = Array.isArray(lesson.objectives)
     ? lesson.objectives
@@ -100,37 +94,12 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
   const currentPageText = currentPageData?.content ?? (displayPages.length === 0 ? lesson.content ?? "" : "");
   const currentPageTitle = currentPageData?.title ?? lesson.title;
   const assistantQuestion = "أدرس درس \"" + lesson.title + "\"، وتحديدًا صفحة \"" + currentPageTitle + "\". اشرح لي محتوى هذه الصفحة بوضوح وتدرج، وساعدني على فهم الأفكار وحل الأنشطة دون إعطائي الإجابة مباشرة.\n\n" + currentPageText;
-  const [progressLoading, setProgressLoading] = useState(true);
-  const [savingProgress, setSavingProgress] = useState(false);
   const [progressError, setProgressError] = useState("");
 
-  const fetchProgress = useCallback(async () => {
-    try {
-      setProgressLoading(true);
-      setProgressError("");
-
-      const session = await ensureAnonymousSession();
-
-      const progress = await apiFetch<LessonProgress[]>("/api/progress", {
-        accessToken: session.access_token,
-      });
-
-      const currentLesson = progress.find(
-        (item) => Number(item.lesson_id) === lesson.id
-      );
-
-      setIsCompleted(currentLesson?.is_completed === true);
-    } catch (error) {
-      console.error("Error fetching lesson progress:", error);
-      setProgressError("تعذر تحميل حالة تقدم الدرس.");
-    } finally {
-      setProgressLoading(false);
-    }
-  }, [lesson.id]);
-
   useEffect(() => {
-    void fetchProgress();
-  }, [fetchProgress]);
+    setIsCompleted(isLessonCompleted(lesson.id));
+    setProgressError("");
+  }, [lesson.id]);
 
   useEffect(() => {
     let active = true;
@@ -143,27 +112,14 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
     return () => { active = false; };
   }, [lesson.id]);
 
-  const handleCompleteLesson = async () => {
+  const handleCompleteLesson = () => {
     try {
-      setSavingProgress(true);
       setProgressError("");
-
-      const session = await ensureAnonymousSession();
-
-      await apiFetch<LessonProgress[]>(
-        `/api/progress/${lesson.id}`,
-        {
-          method: "POST",
-          accessToken: session.access_token,
-        }
-      );
-
+      completeLessonLocally(lesson.id);
       setIsCompleted(true);
     } catch (error) {
-      console.error("Error completing lesson:", error);
-      setProgressError("تعذر حفظ إكمال الدرس. حاول مرة أخرى.");
-    } finally {
-      setSavingProgress(false);
+      console.error("Error saving local lesson progress:", error);
+      setProgressError("تعذر حفظ التقدم على هذا الجهاز.");
     }
   };
 
@@ -273,9 +229,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
             {!contentsLoading && displayPages.length > 0 && currentPage === displayPages.length - 1 && (
               <div className="mt-8 rounded-xl border border-border bg-secondary/40 p-5">
                 <h3 className="text-lg font-bold">أكملت صفحات الدرس؟</h3>
-                {progressLoading ? (
-                  <p className="mt-3 text-sm text-muted-foreground">جارٍ تحميل حالة التقدم...</p>
-                ) : isCompleted ? (
+                {isCompleted ? (
                   <p className="mt-3 flex items-center gap-2 font-medium text-green-600">
                     <CheckCircle2 className="size-5" />
                     لقد أكملت هذا الدرس بنجاح.
@@ -283,9 +237,9 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
                 ) : (
                   <>
                     <p className="mt-2 text-sm text-muted-foreground">يمكنك الآن تسجيل إكمال الدرس.</p>
-                    <Button variant="gold" size="xl" className="mt-4" onClick={handleCompleteLesson} disabled={savingProgress}>
-                      {savingProgress ? "جارٍ الحفظ..." : "إكمال الدرس"}
-                      {!savingProgress && <CheckCircle2 />}
+                    <Button variant="gold" size="xl" className="mt-4" onClick={handleCompleteLesson}>
+                      إكمال الدرس
+                      <CheckCircle2 />
                     </Button>
                   </>
                 )}
