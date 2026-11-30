@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 interface PlaceholderBlockProps {
   title: string;
-  note?: string;
   icon?: LucideIcon;
   className?: string;
   children?: ReactNode;
@@ -14,7 +13,6 @@ interface PlaceholderBlockProps {
 /** A clearly marked slot where real content will be placed later. */
 export function PlaceholderBlock({
   title,
-  note = "سيُضاف المحتوى المعتمد هنا لاحقًا.",
   icon: Icon,
   className,
   children,
@@ -29,7 +27,6 @@ export function PlaceholderBlock({
         )}
         <h3 className="text-lg font-bold">{title}</h3>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{note}</p>
       {children}
     </div>
   );
