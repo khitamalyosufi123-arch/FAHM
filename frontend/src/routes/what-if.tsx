@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { WhatIfPage } from "@/components/sections/WhatIfPage";
+import { WhatIfElementPage } from "@/components/sections/WhatIfElementPage";
 
 export const Route = createFileRoute("/what-if")({
   head: () => ({
@@ -12,5 +12,5 @@ export const Route = createFileRoute("/what-if")({
       },
     ],
   }),
-  component: WhatIfPage,
+  component: WhatIfElementPage,
 });
