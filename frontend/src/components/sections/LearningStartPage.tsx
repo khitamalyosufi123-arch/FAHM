@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Atom, BookOpen, CheckCircle2, GraduationCap, LoaderCircle } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { BackHomeLink } from "@/components/common/BackHomeLink";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 
@@ -51,7 +52,7 @@ export function LearningStartPage(){
   setResult(data);
   try{localStorage.setItem("fahm-learning-path-v1",JSON.stringify({level,score,firstLessonId:target.id,weakTopic:weak,createdAt:new Date().toISOString()}));}catch{}
  };
- return <><PageHeader eyebrow="ابدأ رحلتك التعليمية" title="مستويات الكيمياء" subtitle="حدّد نقطة البداية المناسبة لك" description="أجب عن اختبار تشخيصي قصير، وسنقترح لك درسًا تبدأ منه وفق نتيجتك." icon={GraduationCap}/>
+ return <><PageHeader eyebrow="ابدأ رحلتك التعليمية" title="مستويات الكيمياء" subtitle="حدّد نقطة البداية المناسبة لك" description="أجب عن اختبار تشخيصي قصير، وسنقترح لك درسًا تبدأ منه وفق نتيجتك." icon={GraduationCap} actions={<BackHomeLink />} />
  <section className="container-page py-8 md:py-12">
  {loading?<div className="flex items-center justify-center gap-2 py-16 text-muted-foreground"><LoaderCircle className="size-5 animate-spin"/> جارٍ تجهيز اختبار تحديد المستوى...</div>:error?<div role="alert" className="rounded-xl border border-destructive/30 p-5 text-destructive">{error}</div>:result?<div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-card md:p-8">
  <div className="grid size-14 place-items-center rounded-2xl bg-secondary text-primary"><CheckCircle2 className="size-7"/></div>
