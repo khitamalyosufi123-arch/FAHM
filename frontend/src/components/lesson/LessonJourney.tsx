@@ -64,7 +64,7 @@ export function LessonJourney({lessonId,lessonTitle}:{lessonId:number;lessonTitl
    const selected=matches.find(x=>x.quiz.id===journey.quizId)||matches[0];
    if(selected){
     setQuestions(selected.questions);
-    if(!journey.quizId)persist({quizId:selected.quiz.id,quizTotal:selected.questions.length});
+    if(selected.quiz.id!==journey.quizId){setScore(0);persist({quizId:selected.quiz.id,quizTotal:selected.questions.length,quizIndex:0,quizScore:0});}
    }
   }).catch(error=>{console.error(error);if(active)setQuizError("تعذر تحميل اختبار هذا الدرس. تحقق من الاتصال ثم أعد المحاولة.");})
   .finally(()=>{if(active)setQuizLoading(false);});
