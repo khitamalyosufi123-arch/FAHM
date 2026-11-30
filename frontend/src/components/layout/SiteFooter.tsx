@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { sections } from "@/data/sections";
 
+const footerPaths = ["/basics", "/olympiad-topics", "/assistant", "/progress", "/explore"];
+
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
@@ -16,7 +18,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="روابط الأقسام">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
-            {sections.map((s) => (
+            {sections.filter((s) => footerPaths.includes(s.to)).map((s) => (
               <li key={s.to}>
                 <Link
                   to={s.to}
