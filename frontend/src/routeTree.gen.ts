@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LearningStartRouteImport } from './routes/learning-start'
 import { Route as WhatIfElementRouteImport } from './routes/what-if-element'
+import { Route as ChemistryHistoryRouteImport } from './routes/chemistry-history'
 import { Route as BasicsRouteImport } from './routes/basics'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -36,6 +37,11 @@ const LearningStartRoute = LearningStartRouteImport.update({
 const WhatIfElementRoute = WhatIfElementRouteImport.update({
   id: '/what-if-element',
   path: '/what-if-element',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChemistryHistoryRoute = ChemistryHistoryRouteImport.update({
+  id: '/chemistry-history',
+  path: '/chemistry-history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsRoute = BasicsRouteImport.update({
@@ -92,6 +98,7 @@ const LibraryCategoryIdRoute = LibraryCategoryIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/learning-start': typeof LearningStartRoute
   '/what-if-element': typeof WhatIfElementRoute
+  '/chemistry-history': typeof ChemistryHistoryRoute
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
   '/lab': typeof LabRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/library/$categoryId': typeof LibraryCategoryIdRoute
 }
 export interface FileRoutesByTo {
+  '/chemistry-history': typeof ChemistryHistoryRoute
   '/learning-start': typeof LearningStartRoute
   '/': typeof IndexRoute
   '/basics': typeof BasicsRoute
@@ -119,6 +127,7 @@ export interface FileRoutesByTo {
   '/library/$categoryId': typeof LibraryCategoryIdRoute
 }
 export interface FileRoutesById {
+  '/chemistry-history': typeof ChemistryHistoryRoute
   '/learning-start': typeof LearningStartRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/learning-start'
     | '/what-if-element'
+    | '/chemistry-history'
     | '/'
     | '/basics'
     | '/lab'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/library/$categoryId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/chemistry-history'
     | '/learning-start'
     | '/'
     | '/basics'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/library/$categoryId'
   id:
     | '__root__'
+    | '/chemistry-history'
     | '/learning-start'
     | '/'
     | '/basics'
@@ -183,6 +195,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LearningStartRoute: typeof LearningStartRoute
   WhatIfElementRoute: typeof WhatIfElementRoute
+  ChemistryHistoryRoute: typeof ChemistryHistoryRoute
   BasicsRoute: typeof BasicsRoute
   LabRoute: typeof LabRoute
   LibraryRoute: typeof LibraryRoute
@@ -197,6 +210,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/chemistry-history': {
+      id: '/chemistry-history'
+      path: '/chemistry-history'
+      fullPath: '/chemistry-history'
+      preLoaderRoute: typeof ChemistryHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/what-if-element': {
       id: '/what-if-element'
       path: '/what-if-element'
@@ -295,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LearningStartRoute: LearningStartRoute,
   WhatIfElementRoute: WhatIfElementRoute,
+  ChemistryHistoryRoute: ChemistryHistoryRoute,
   BasicsRoute: BasicsRoute,
   LabRoute: LabRoute,
   LibraryRoute: LibraryRoute,
