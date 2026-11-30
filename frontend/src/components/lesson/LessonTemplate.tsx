@@ -109,7 +109,7 @@ export function LessonTemplate({ lesson }: { lesson: Lesson }) {
       <header className="relative overflow-hidden bg-hero">
         <AtomOrnament className="absolute -top-6 end-2 size-40 text-primary/8" />
         <div className="container-page relative py-10 md:py-14">
-          <BackHomeLink />
+          <BackHomeLink to={lesson.section === "أساسيات الكيمياء" ? "/basics" : lesson.section === "موضوعات الأولمبياد" ? "/olympiad-topics" : "/"} label={lesson.section === "أساسيات الكيمياء" ? "العودة إلى أساسيات الكيمياء" : lesson.section === "موضوعات الأولمبياد" ? "العودة إلى موضوعات الأولمبياد" : "العودة إلى الرئيسية"} />
           <p className="mt-6 text-sm font-bold text-gold">
             الدرس {lesson.sort_order}
           </p>
