@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
 import { Atom, BookOpen, FlaskConical, Scale, TableProperties, Microscope, ScrollText, Lightbulb, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { BackHomeLink } from "@/components/common/BackHomeLink";
@@ -37,4 +36,3 @@ export function ChemistryHistoryPage(){
  </section></>;
 }
 
-export const Route=createFileRoute("/chemistry-history")({head:()=>({meta:[{title:"تاريخ الكيمياء | فَهْم"},{name:"description",content:"خط زمني تفاعلي لتطور علم الكيمياء والعلماء وإسهاماتهم."}]}),component:ChemistryHistoryPage});
