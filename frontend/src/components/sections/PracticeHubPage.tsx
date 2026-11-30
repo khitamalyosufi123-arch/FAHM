@@ -23,6 +23,9 @@ export function PracticeHubPage() {
           <button
             type="button"
             role="tab"
+            id="practice-problems-tab"
+            aria-controls="practice-tabpanel"
+            tabIndex={activeTab === "problems" ? 0 : -1}
             aria-selected={activeTab === "problems"}
             onClick={() => setActiveTab("problems")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold transition ${activeTab === "problems" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
@@ -33,6 +36,9 @@ export function PracticeHubPage() {
           <button
             type="button"
             role="tab"
+            id="practice-tests-tab"
+            aria-controls="practice-tabpanel"
+            tabIndex={activeTab === "tests" ? 0 : -1}
             aria-selected={activeTab === "tests"}
             onClick={() => setActiveTab("tests")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold transition ${activeTab === "tests" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
@@ -41,11 +47,8 @@ export function PracticeHubPage() {
             اختبارات الدروس
           </button>
         </div>
-        <div role="tabpanel" className="mt-2" hidden={activeTab !== "problems"}>
-          <ProblemArenaPage embedded />
-        </div>
-        <div role="tabpanel" className="mt-2" hidden={activeTab !== "tests"}>
-          <TestsPage embedded />
+        <div id="practice-tabpanel" role="tabpanel" aria-labelledby="practice-problems-tab" className="mt-2">
+          {activeTab === "problems" ? <ProblemArenaPage embedded /> : <TestsPage embedded />}
         </div>
       </section>
     </>
