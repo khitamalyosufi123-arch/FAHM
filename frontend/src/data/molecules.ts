@@ -3,13 +3,13 @@ import { etheneAtoms, etheneBonds } from "@/data/ethene";
 export type AtomSpec = { element: "C" | "H" | "O" | "N"; position: [number,number,number]; label: string };
 export type BondSpec = { from: number; to: number; order: 1 | 2 | 3 };
 export type MoleculeSpec = { id:string; name:string; en:string; formula:string; geometry:string; description:string; bondNote:string; atoms:AtomSpec[]; bonds:BondSpec[] };
-export export const atomStyle = {
+export const atomStyle = {
  C:{name:"الكربون",en:"Carbon",z:6,color:"#343b46",radius:.27},
  H:{name:"الهيدروجين",en:"Hydrogen",z:1,color:"#f7f8fb",radius:.19},
  O:{name:"الأكسجين",en:"Oxygen",z:8,color:"#e34d59",radius:.25},
  N:{name:"النيتروجين",en:"Nitrogen",z:7,color:"#397bd5",radius:.25},
 } as const;
-export export const molecules:MoleculeSpec[] = [
+export const molecules:MoleculeSpec[] = [
  {id:"methane",name:"الميثان",en:"Methane",formula:"CH₄",geometry:"رباعي السطوح · 109.5°",description:"أبسط الألكانات؛ ذرة كربون مركزية ترتبط بأربع ذرات هيدروجين بروابط تساهمية أحادية.",bondNote:"أربع روابط C–H أحادية، ولا توجد روابط متعددة.",atoms:[{element:"C",position:[0,0,0],label:"C"},{element:"H",position:[.95,.95,.95],label:"H1"},{element:"H",position:[-.95,-.95,.95],label:"H2"},{element:"H",position:[-.95,.95,-.95],label:"H3"},{element:"H",position:[.95,-.95,-.95],label:"H4"}],bonds:[1,2,3,4].map(to=>({from:0,to,order:1 as const}))},
  {id:"ethane",name:"الإيثان",en:"Ethane",formula:"C₂H₆",geometry:"حول كل كربون رباعي السطوح · قرابة 109.5°",description:"ألكان يحتوي ذرتي كربون مرتبطتين برابطة أحادية، وترتبط بكل كربون ثلاث ذرات هيدروجين.",bondNote:"سبع روابط أحادية: رابطة C–C وست روابط C–H.",atoms:[{element:"C",position:[-.77,0,0],label:"C1"},{element:"C",position:[.77,0,0],label:"C2"},{element:"H",position:[-1.133,1.028,0],label:"H1"},{element:"H",position:[-1.133,-.514,.891],label:"H2"},{element:"H",position:[-1.133,-.514,-.891],label:"H3"},{element:"H",position:[1.133,1.028,0],label:"H4"},{element:"H",position:[1.133,-.514,.891],label:"H5"},{element:"H",position:[1.133,-.514,-.891],label:"H6"}],bonds:[{from:0,to:1,order:1},{from:0,to:2,order:1},{from:0,to:3,order:1},{from:0,to:4,order:1},{from:1,to:5,order:1},{from:1,to:6,order:1},{from:1,to:7,order:1}]},
  {id:"ethene",name:"الإيثين",en:"Ethene",formula:"C₂H₄",geometry:"مستوٍ · مثلثي مستوٍ حول كل كربون · زاوية H–C–C نحو 121.5°",description:"هيدروكربون غير مشبع؛ ذرتا الكربون ترتبطان برابطة مزدوجة، ولكل منهما رابطتان أحاديتان مع الهيدروجين. إحداثياته مأخوذة من بيانات الإيثين المعتمدة في المشروع.",bondNote:"رابطة C=C مزدوجة وأربع روابط C–H أحادية (رابطتان لكل ذرة كربون).",atoms:etheneAtoms.map(a=>({element:a.element,position:a.position,label:a.label})),bonds:etheneBonds.map(b=>({from:etheneAtoms.findIndex(a=>a.id===b.from),to:etheneAtoms.findIndex(a=>a.id===b.to),order:b.order}))},
