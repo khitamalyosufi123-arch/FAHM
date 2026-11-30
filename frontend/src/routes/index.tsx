@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Atom, Sparkles, Compass, Bot, ChartNoAxesCombined } from "lucide-react";
+import { ArrowLeft, Atom, Sparkles, Compass } from "lucide-react";
 import { MoleculeArt } from "@/components/decor/MoleculeArt";
 import { SectionCard } from "@/components/sections/SectionCard";
 import { Button } from "@/components/ui/button";
