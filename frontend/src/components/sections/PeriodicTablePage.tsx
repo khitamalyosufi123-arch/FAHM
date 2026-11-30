@@ -24,7 +24,7 @@ const colors: Record<ElementCategory,string> = {
 };
 const categories=Object.keys(labels) as ElementCategory[];
 
-export function PeriodicTablePage(){
+export function PeriodicTablePage({ embedded = false }: { embedded?: boolean }){
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("all");
  const [selected,setSelected]=useState<Element|null>(elements.find(e=>e.n===6)??null);
@@ -37,8 +37,9 @@ export function PeriodicTablePage(){
  const choose=(e:Element)=>{setSelected(e);recordLocalElementExplored(e.n)};
  const facts=selected?getElementFacts(selected):null;
  return <>
-  <PageHeader eyebrow="مرجع كيميائي تفاعلي" title="الجدول الدوري للعناصر" subtitle="118 Elements · Interactive Periodic Table" description="استكشف عائلات العناصر، وابحث بالاسم أو الرمز أو العدد الذري. اختر أي عنصر لعرض خصائصه واستخداماته في الحياة والصناعة والتقنية." icon={Atom}/>
-  <section className="container-page py-7 md:py-12">
+  {!embedded && <PageHeader eyebrow="مرجع كيميائي تفاعلي" title="الجدول الدوري للعناصر" subtitle="118 Elements · Interactive Periodic Table" description="استكشف عائلات العناصر، وابحث بالاسم أو الرمز أو العدد الذري. اختر أي عنصر لعرض خصائصه واستخداماته في الحياة والصناعة والتقنية." icon={Atom}/>}
+  <section className={embedded ? "container-page py-4 md:py-6" : "container-page py-7 md:py-12"}>
+   {embedded && <div className="mb-4"><p className="text-xs font-bold text-primary">مرجع تفاعلي داخل المختبر</p><h2 className="text-2xl font-extrabold">الجدول الدوري الكامل</h2><p className="mt-1 text-sm text-muted-foreground">جميع العناصر الـ118 وخصائصها واستخداماتها.</p></div>}
    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_16rem]">
     <label className="relative block"><Search className="absolute end-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث باسم العنصر أو رمزه أو عدده الذري..." className="w-full rounded-xl border border-border bg-card py-3 pe-11 ps-4 text-sm outline-none focus:border-primary"/></label>
     <select value={category} onChange={e=>setCategory(e.target.value)} className="rounded-xl border border-border bg-card px-4 py-3 text-sm"><option value="all">جميع العائلات</option>{categories.map(c=><option key={c} value={c}>{labels[c]}</option>)}</select>
