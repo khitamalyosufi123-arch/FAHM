@@ -4,6 +4,7 @@ import {
   FlaskConical,
   Trophy,
   Bot,
+  ChartNoAxesCombined,
   type LucideIcon,
 } from "lucide-react";
 
@@ -13,7 +14,8 @@ export type SectionPath =
   | "/olympiad-topics"
   | "/lab"
   | "/tests"
-  | "/assistant";
+  | "/assistant"
+  | "/progress";
 
 export interface Section {
   to: SectionPath;
@@ -58,6 +60,13 @@ export const sections: readonly Section[] = [
     titleEn: "AI Assistant",
     summary: "مساحة تعليمية لطرح الأسئلة واستكشاف مفاهيم الكيمياء بطريقة مبسطة.",
     icon: Bot,
+  },
+  {
+    to: "/progress",
+    titleAr: "مستوى التقدم",
+    titleEn: "Learning Progress",
+    summary: "تابع الدروس التي أكملتها ونسبة إنجازك في رحلتك التعليمية.",
+    icon: ChartNoAxesCombined,
   },
 ] as const;
 
