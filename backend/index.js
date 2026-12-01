@@ -42,7 +42,8 @@ const app = express();
 app.use(cors({
     origin: [
         'http://localhost:8080',
-        'https://fahm.khitamalyosufi123.workers.dev'
+        'https://fahm.khitamalyosufi123.workers.dev',
+        'https://fahm-web-alt.onrender.com'
     ]
 }));
 
