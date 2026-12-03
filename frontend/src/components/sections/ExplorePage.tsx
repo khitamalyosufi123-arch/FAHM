@@ -50,7 +50,6 @@ export function ExplorePage() {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{learningTools.map((tool) => <ToolCard key={tool.to} tool={tool} />)}</div>
         </div>
-        <div className="rounded-2xl border border-border bg-secondary/40 p-4 text-center sm:p-5"><p className="text-sm font-bold">كل أداة في مكانها الواضح</p><p className="mt-1 text-xs leading-6 text-muted-foreground">الأدوات العلمية منفصلة عن أدوات المراجعة والتقييم، مع الحفاظ على جميع الأدوات الموجودة.</p></div>
       </section>
     </>
   );
