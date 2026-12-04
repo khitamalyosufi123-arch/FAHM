@@ -159,9 +159,11 @@ export function WhatIfElementPage() {
                 ))}
               </div>
               {error && <div role="alert" className="mt-4 flex min-w-0 items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0" />{error}</div>}
-              <Button className="mt-5 w-full" size="lg" onClick={requestStageAnalysis} disabled={loading}>
-                {loading ? <><LoaderCircle className="size-5 animate-spin" /> جارٍ التحليل...</> : <><Sparkles className="size-5" /> {history.length ? "إعادة التحليل" : stage === 1 ? "حلّل المشكلة بالذكاء الاصطناعي" : "اعرض الحلول والبدائل"}</>}
-              </Button>
+              {!history.length && (
+                <Button className="mt-5 w-full" size="lg" onClick={requestStageAnalysis} disabled={loading}>
+                  {loading ? <><LoaderCircle className="size-5 animate-spin" /> جارٍ التحليل...</> : <><Sparkles className="size-5" /> {stage === 1 ? "حلّل المشكلة بالذكاء الاصطناعي" : "اعرض الحلول والبدائل"}</>}
+                </Button>
+              )}
               <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
                 <Button variant="outline" onClick={() => changeStage(0)} disabled={loading}><ArrowRight className="size-4" /> تغيير العنصر</Button>
                 {stage === 1
